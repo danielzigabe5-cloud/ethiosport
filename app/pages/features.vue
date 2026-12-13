@@ -3,7 +3,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       
       <!-- Header -->
-      <div class="text-center max-w-3xl mx-auto space-y-4 mb-12">
+      <div class="text-center max-w-3xl mx-auto min-h-[320px] flex flex-col justify-center space-y-4 mb-12">
         <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-950/60 border border-emerald-500/30 text-emerald-400 text-xs font-bold">
           <Icon name="lucide:layers" class="w-4 h-4" />
           <span>{{ lang === 'am' ? 'የ ETHIO-MEDA ገፅታዎች' : 'ETHIO-MEDA Core Features' }}</span>
@@ -25,7 +25,7 @@
         <div
           v-for="(item, idx) in featureList"
           :key="idx"
-          class="bg-[#131c27] border border-[#212e3e] hover:border-emerald-500/50 p-6 rounded-2xl space-y-4 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-emerald-500/5"
+          class="public-module-card bg-[#131c27] border border-[#212e3e] hover:border-emerald-500/50 p-6 rounded-2xl space-y-4 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-emerald-500/5"
         >
           <div class="w-12 h-12 rounded-xl bg-[#0b111a] border border-[#212e3e] flex items-center justify-center shadow-inner">
             <Icon :name="item.icon" class="w-6 h-6" :class="item.iconColor" />
@@ -68,19 +68,19 @@
 
       <!-- Stats Section -->
       <div class="mt-12 grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div class="bg-[#131c27] border border-[#212e3e] rounded-xl p-6 text-center hover:border-emerald-500/30 transition">
+        <div class="public-module-card bg-[#131c27] border border-[#212e3e] rounded-xl p-6 text-center hover:border-emerald-500/30 transition">
           <div class="text-3xl font-bold text-emerald-400">50+</div>
           <div class="text-sm text-gray-400 mt-1">{{ lang === 'am' ? 'የተረጋገጡ ሜዳዎች' : 'Verified Venues' }}</div>
         </div>
-        <div class="bg-[#131c27] border border-[#212e3e] rounded-xl p-6 text-center hover:border-emerald-500/30 transition">
+        <div class="public-module-card bg-[#131c27] border border-[#212e3e] rounded-xl p-6 text-center hover:border-emerald-500/30 transition">
           <div class="text-3xl font-bold text-emerald-400">12K+</div>
           <div class="text-sm text-gray-400 mt-1">{{ lang === 'am' ? 'ጨዋታዎች ተካሂደዋል' : 'Matches Played' }}</div>
         </div>
-        <div class="bg-[#131c27] border border-[#212e3e] rounded-xl p-6 text-center hover:border-emerald-500/30 transition">
+        <div class="public-module-card bg-[#131c27] border border-[#212e3e] rounded-xl p-6 text-center hover:border-emerald-500/30 transition">
           <div class="text-3xl font-bold text-emerald-400">10K+</div>
           <div class="text-sm text-gray-400 mt-1">{{ lang === 'am' ? 'ንቁ ተጫዋቾች' : 'Active Players' }}</div>
         </div>
-        <div class="bg-[#131c27] border border-[#212e3e] rounded-xl p-6 text-center hover:border-emerald-500/30 transition">
+        <div class="public-module-card bg-[#131c27] border border-[#212e3e] rounded-xl p-6 text-center hover:border-emerald-500/30 transition">
           <div class="text-3xl font-bold text-emerald-400">4.9★</div>
           <div class="text-sm text-gray-400 mt-1">{{ lang === 'am' ? 'አማካይ ደረጃ' : 'Average Rating' }}</div>
         </div>

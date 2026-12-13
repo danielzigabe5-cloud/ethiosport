@@ -42,7 +42,7 @@
 
       <!-- Content -->
       <div
-        class="relative mx-auto max-w-7xl px-5 pb-20 pt-28 sm:px-8 lg:px-10"
+        class="relative mx-auto max-w-7xl px-5 pb-20 pt-24 sm:px-8 lg:px-10"
       >
         <div class="grid items-center gap-12 lg:grid-cols-2">
 
@@ -546,7 +546,7 @@
           <article
             v-for="venue in filteredVenues"
             :key="venue.id"
-            class="group relative overflow-hidden rounded-[1.75rem] border border-slate-200 bg-white shadow-md transition-all duration-500 hover:-translate-y-2 hover:border-emerald-300 hover:shadow-2xl hover:shadow-emerald-500/20"
+            class="public-module-card group relative overflow-hidden rounded-[1.75rem] border border-slate-200 bg-white shadow-md transition-all duration-500 hover:-translate-y-2 hover:border-emerald-300 hover:shadow-2xl hover:shadow-emerald-500/20"
           >
 
             <!-- Image -->
@@ -736,7 +736,7 @@
           <div
             v-for="step in steps"
             :key="step.number"
-            class="group relative overflow-hidden rounded-3xl border border-slate-200 bg-slate-50 p-7 shadow-sm transition-all duration-300 hover:-translate-y-2 hover:border-emerald-300 hover:bg-white hover:shadow-xl"
+            class="public-module-card group relative overflow-hidden rounded-3xl border border-slate-200 bg-slate-50 p-7 shadow-sm transition-all duration-300 hover:-translate-y-2 hover:border-emerald-300 hover:bg-white hover:shadow-xl"
           >
 
             <div

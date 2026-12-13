@@ -1,6 +1,6 @@
 <template>
-  <NuxtLink :to="`/games/${game.id}`" class="group">
-    <div class="bg-white dark:bg-gray-800 rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300">
+  <NuxtLink :to="`/games/${game.id}`" class="group block">
+    <div class="public-module-card border border-transparent bg-white dark:bg-gray-800 rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300">
       <div class="p-4">
         <!-- League Badge -->
         <div class="flex justify-between items-start mb-3">

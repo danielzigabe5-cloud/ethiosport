@@ -7,6 +7,8 @@ export const useAuthStore = defineStore('auth', {
     token: null as string | null,
     tempEmail: '',
     tempPhone: '',
+    tempName: '',
+    tempPassword: '',
     googleLoading: false,
   }),
 
@@ -169,15 +171,16 @@ export const useAuthStore = defineStore('auth', {
     /* ═══════════════════════════════════════════
        SEND OTP
        ═══════════════════════════════════════════ */
-    async sendOTP(payload: { email: string; phone: string }) {
+    async sendOTP(payload: { email: string; phone: string; name?: string }) {
       try {
         const res: any = await $fetch(this.getApiUrl('/auth/send-otp'), {
           method: 'POST',
-          body: payload,
+          body: { email: payload.email, phone: payload.phone },
           timeout: 600000,
         })
         this.tempEmail = payload.email
         this.tempPhone = payload.phone
+        this.tempName = payload.name?.trim() || ''
         return res
       } catch (error: any) {
         throw error.data || { message: 'Failed to send OTP' }
@@ -303,6 +306,7 @@ export const useAuthStore = defineStore('auth', {
     logout() {
       this.token = null
       this.user = null
+      this.tempPassword = ''
 
       if (import.meta.client) {
         localStorage.removeItem('auth_token')

@@ -513,8 +513,8 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-gradient-to-br from-slate-50 via-white to-emerald-50/40 p-4 sm:p-6 lg:p-8">
-    <div class="mx-auto max-w-7xl space-y-6">
+  <div class="min-h-full bg-[#f7faf8] p-0">
+    <div class="mx-auto max-w-7xl space-y-5">
 
       <!-- HEADER -->
       <header class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
@@ -537,7 +537,7 @@ onUnmounted(() => {
             type="button"
             @click="loadVenues"
             :disabled="isLoading"
-            class="group inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 shadow-sm transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 disabled:opacity-60"
+            class="group inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 shadow-sm transition hover:border-green-200 hover:bg-green-50 hover:text-green-700 disabled:opacity-60"
           >
             <RefreshCw :size="16" :class="isLoading ? 'animate-spin' : 'transition group-hover:rotate-180'" />
             Refresh
@@ -545,7 +545,7 @@ onUnmounted(() => {
 
           <NuxtLink
             to="/venues/create"
-            class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-emerald-500/30 transition hover:from-emerald-600 hover:to-teal-700"
+            class="inline-flex items-center gap-2 rounded-xl bg-green-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-green-700"
           >
             <Plus :size="18" />
             Add Sport Field
@@ -581,13 +581,13 @@ onUnmounted(() => {
             <input
               v-model="search"
               placeholder="Search your sport fields..."
-              class="w-full rounded-xl border border-slate-200 py-3 pl-11 pr-4 text-sm outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
+              class="w-full rounded-xl border border-slate-200 py-3 pl-11 pr-4 text-sm outline-none transition placeholder:text-slate-400 focus:border-green-600 focus:ring-4 focus:ring-green-600/10"
             />
           </div>
 
           <select
             v-model="selectedSubCity"
-            class="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
+            class="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-green-600 focus:ring-4 focus:ring-green-600/10"
           >
             <option v-for="city in subCities" :key="city" :value="city">
               {{ city === 'All' ? 'All Sub-Cities' : city }}
@@ -596,7 +596,7 @@ onUnmounted(() => {
 
           <select
             v-model="selectedSport"
-            class="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
+            class="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-green-600 focus:ring-4 focus:ring-green-600/10"
           >
             <option v-for="sport in sports" :key="sport" :value="sport">
               {{ sport === 'All' ? 'All Sports' : sport }}
@@ -636,7 +636,7 @@ onUnmounted(() => {
           <NuxtLink
             v-if="venues.length === 0"
             to="/partner/venues/create"
-            class="mt-3 inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-bold text-white shadow-lg transition hover:bg-emerald-600"
+            class="mt-3 inline-flex items-center gap-2 rounded-xl bg-green-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-green-700"
           >
             <Plus :size="16" />
             Add Your First Venue
@@ -664,7 +664,7 @@ onUnmounted(() => {
               >
                 <td class="px-6 py-5">
                   <div class="flex items-center gap-3">
-                    <div class="flex h-11 w-11 flex-shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-emerald-100 to-teal-100 text-xl ring-1 ring-emerald-200/50">
+                    <div class="flex h-11 w-11 flex-shrink-0 items-center justify-center overflow-hidden rounded-xl bg-green-50 text-xl ring-1 ring-green-100">
                       <img
                         v-if="getImageUrl(venue)"
                         :src="getImageUrl(venue)!"
@@ -688,7 +688,7 @@ onUnmounted(() => {
                 </td>
 
                 <td class="px-6 py-5">
-                  <span class="inline-flex rounded-lg bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 ring-1 ring-emerald-100">
+                  <span class="inline-flex rounded-lg bg-green-50 px-3 py-1 text-xs font-bold text-green-700 ring-1 ring-green-100">
                     {{ venueSport(venue) }}
                   </span>
                 </td>
@@ -723,7 +723,7 @@ onUnmounted(() => {
                       type="button"
                       @click="openEdit(venue)"
                       title="Edit"
-                      class="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-emerald-50 hover:text-emerald-700"
+                      class="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-green-50 hover:text-green-700"
                     >
                       <Pencil :size="17" />
                     </button>
@@ -772,9 +772,9 @@ onUnmounted(() => {
           @click.self="showViewModal = false"
         >
           <div class="relative flex w-full max-w-2xl flex-col overflow-hidden rounded-3xl bg-white shadow-2xl shadow-emerald-900/10 ring-1 ring-slate-200">
-            <div class="flex items-center justify-between border-b border-slate-100 bg-gradient-to-r from-emerald-50 to-teal-50 px-5 py-4">
+            <div class="flex items-center justify-between border-b border-slate-100 bg-green-50 px-5 py-4">
               <div class="flex items-center gap-3">
-                <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-md">
+                <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-green-600 text-white shadow-sm">
                   <Eye :size="20" />
                 </div>
                 <div>
@@ -802,7 +802,7 @@ onUnmounted(() => {
                 </div>
                 <div class="rounded-xl bg-slate-50 p-4 ring-1 ring-slate-100">
                   <p class="text-xs font-bold uppercase tracking-wide text-slate-500">Price / Hour</p>
-                  <p class="mt-1 font-bold text-emerald-700">{{ formatPrice(viewingVenue.price_per_hour ?? viewingVenue.price) }}</p>
+                  <p class="mt-1 font-bold text-green-700">{{ formatPrice(viewingVenue.price_per_hour ?? viewingVenue.price) }}</p>
                 </div>
                 <div class="rounded-xl bg-slate-50 p-4 ring-1 ring-slate-100">
                   <p class="text-xs font-bold uppercase tracking-wide text-slate-500">Capacity</p>
@@ -847,9 +847,9 @@ onUnmounted(() => {
           @click.self="showEditModal = false"
         >
           <div class="relative my-8 flex w-full max-w-4xl flex-col overflow-hidden rounded-3xl bg-white shadow-2xl shadow-emerald-900/20 ring-1 ring-slate-200">
-            <div class="flex items-center justify-between border-b border-slate-100 bg-gradient-to-r from-emerald-50 to-teal-50 px-5 py-4 sm:px-6">
+            <div class="flex items-center justify-between border-b border-slate-100 bg-green-50 px-5 py-4 sm:px-6">
               <div class="flex items-center gap-3">
-                <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-md">
+                <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-green-600 text-white shadow-sm">
                   <Pencil :size="20" />
                 </div>
                 <div>
@@ -882,7 +882,7 @@ onUnmounted(() => {
                         v-model="editForm.name"
                         type="text"
                         placeholder="e.g., Sarbeet Football Field"
-                        class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
+                        class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-green-600 focus:ring-4 focus:ring-green-600/10"
                         :class="{ 'border-red-500': editErrors.name }"
                       />
                       <p v-if="editErrors.name" class="mt-1 text-xs text-red-500">{{ editErrors.name }}</p>
@@ -896,7 +896,7 @@ onUnmounted(() => {
                         v-model="editForm.description"
                         rows="3"
                         placeholder="Describe your venue..."
-                        class="w-full resize-none rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
+                        class="w-full resize-none rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-green-600 focus:ring-4 focus:ring-green-600/10"
                       ></textarea>
                     </div>
                   </div>
@@ -914,7 +914,7 @@ onUnmounted(() => {
                       </label>
                       <select
                         v-model="editForm.city"
-                        class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
+                        class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-green-600 focus:ring-4 focus:ring-green-600/10"
                         :class="{ 'border-red-500': editErrors.city }"
                       >
                         <option value="">Select city</option>
@@ -929,7 +929,7 @@ onUnmounted(() => {
                       </label>
                       <select
                         v-model="editForm.sub_city"
-                        class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
+                        class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-green-600 focus:ring-4 focus:ring-green-600/10"
                         :class="{ 'border-red-500': editErrors.sub_city }"
                       >
                         <option value="">Select sub-city</option>
@@ -948,7 +948,7 @@ onUnmounted(() => {
                         v-model="editForm.location"
                         type="text"
                         placeholder="e.g., Near Sarbeet Church"
-                        class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
+                        class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-green-600 focus:ring-4 focus:ring-green-600/10"
                         :class="{ 'border-red-500': editErrors.location }"
                       />
                       <p v-if="editErrors.location" class="mt-1 text-xs text-red-500">{{ editErrors.location }}</p>
@@ -995,7 +995,7 @@ onUnmounted(() => {
                         v-model.number="editForm.capacity"
                         type="number"
                         min="1"
-                        class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
+                        class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-green-600 focus:ring-4 focus:ring-green-600/10"
                         :class="{ 'border-red-500': editErrors.capacity }"
                       />
                       <p v-if="editErrors.capacity" class="mt-1 text-xs text-red-500">{{ editErrors.capacity }}</p>
@@ -1010,7 +1010,7 @@ onUnmounted(() => {
                         type="number"
                         min="0"
                         step="50"
-                        class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
+                        class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-green-600 focus:ring-4 focus:ring-green-600/10"
                         :class="{ 'border-red-500': editErrors.price_per_hour }"
                       />
                       <p v-if="editErrors.price_per_hour" class="mt-1 text-xs text-red-500">{{ editErrors.price_per_hour }}</p>
@@ -1049,7 +1049,7 @@ onUnmounted(() => {
                     🖼️ Venue Image
                   </h4>
                   <div
-                    class="relative rounded-2xl border-2 border-dashed border-slate-300 p-6 text-center transition-colors hover:border-emerald-500"
+                    class="relative rounded-2xl border-2 border-dashed border-slate-300 p-6 text-center transition-colors hover:border-green-600"
                     @dragover.prevent
                     @drop.prevent="handleEditImageDrop"
                   >
@@ -1067,7 +1067,7 @@ onUnmounted(() => {
                     <div v-else-if="existingImageUrl" class="space-y-3">
                       <img :src="existingImageUrl" alt="Current" class="mx-auto max-h-56 rounded-xl object-contain ring-1 ring-slate-200" />
                       <p class="text-xs text-slate-500">Current image</p>
-                      <label class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-emerald-500 bg-emerald-50 px-4 py-2 text-sm font-bold text-emerald-700 transition hover:bg-emerald-100">
+                      <label class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-green-600 bg-green-50 px-4 py-2 text-sm font-bold text-green-700 transition hover:bg-green-100">
                         <ImageIcon :size="15" />
                         Replace Image
                         <input
@@ -1119,7 +1119,7 @@ onUnmounted(() => {
                 <button
                   type="submit"
                   :disabled="isSaving"
-                  class="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-emerald-500/30 transition hover:from-emerald-600 hover:to-teal-700 disabled:opacity-60"
+                  class="inline-flex items-center justify-center gap-2 rounded-xl bg-green-600 px-6 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-green-700 disabled:opacity-60"
                 >
                   <Loader2 v-if="isSaving" class="animate-spin" :size="16" />
                   <Save v-else :size="16" />

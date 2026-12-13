@@ -205,7 +205,7 @@ const openGames = ref([
       <div
         class="relative max-w-7xl mx-auto
                px-4 sm:px-6 lg:px-8
-               py-16 md:py-24"
+               py-20 md:py-24"
       >
 
         <div class="max-w-4xl mx-auto text-center">
@@ -660,7 +660,7 @@ const openGames = ref([
               <article
                 v-for="game in openGames"
                 :key="game.id"
-                class="group bg-white
+                class="public-module-card group bg-white
                        border border-slate-200
                        rounded-2xl overflow-hidden
                        hover:border-[#8fd52f]

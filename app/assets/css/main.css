@@ -17,3 +17,26 @@ html, body {
   padding: 0 !important;
   background-color: transparent !important;
 }
+
+.public-module-card {
+  transition-property: background-color, border-color, box-shadow, transform;
+  transition-duration: 300ms;
+  transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+:root .public-module-card:hover {
+  background-color: rgba(22, 163, 74, 0.12);
+  border-color: #16a34a;
+  box-shadow: 0 12px 25px rgba(22, 163, 74, 0.2);
+  transform: translateY(-6px) scale(1.02);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .public-module-card {
+    transition-duration: 0.01ms;
+  }
+
+  .public-module-card:hover {
+    transform: none;
+  }
+}

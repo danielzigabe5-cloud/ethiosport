@@ -57,7 +57,7 @@ const events = [
       </div>
       <div class="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/80 to-emerald-900/30" />
 
-      <div class="relative mx-auto max-w-7xl px-5 py-24 sm:px-8 lg:px-10">
+      <div class="relative mx-auto max-w-7xl px-5 py-24 sm:px-8 md:py-28 lg:px-10">
         <div class="max-w-3xl">
           <span class="inline-flex rounded-full border border-emerald-400/40 bg-emerald-500/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-emerald-300">
             Upcoming Events
@@ -77,7 +77,7 @@ const events = [
         <article
           v-for="item in events"
           :key="item.id"
-          class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-lg shadow-slate-200/60"
+          class="public-module-card overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-lg shadow-slate-200/60"
         >
           <img :src="item.image" :alt="item.title" class="h-56 w-full object-cover" />
 

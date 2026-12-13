@@ -3,7 +3,7 @@
   <div class="min-h-screen w-full flex flex-col bg-[#0b111a] text-white font-sans">
 
     <!-- Navbar -->
-    <Navbar />
+    <Navbar v-if="route.path !== '/'" />
 
     <!-- Main page content -->
     <main class="flex-grow">
@@ -21,6 +21,7 @@ import { onMounted } from 'vue'
 import { useAuthStore } from '~/stores/auth'
 
 const authStore = useAuthStore()
+const route = useRoute()
 
 /* ═══════════════════════════════════════════
    INIT AUTH — ገጹ ሲጫን ሁልጊዜ አስፈጽም

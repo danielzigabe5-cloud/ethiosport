@@ -205,7 +205,7 @@ useHead({
       </div>
 
       <!-- HERO CONTENT -->
-      <div class="relative z-10 mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[1.1fr_0.9fr] lg:px-8 lg:py-24">
+      <div class="relative z-10 mx-auto grid max-w-7xl items-center gap-12 px-4 py-20 sm:px-6 sm:py-24 lg:grid-cols-[1.1fr_0.9fr] lg:px-8 lg:py-28">
         <div class="mx-auto max-w-4xl text-center lg:mx-0 lg:text-left">
 
           <!-- BADGE -->
@@ -405,7 +405,7 @@ useHead({
         <!-- =================================================
              ANDROID CARD
         ================================================== -->
-        <div class="group relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-7 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-emerald-300 hover:shadow-2xl sm:p-8">
+        <div class="public-module-card group relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-7 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-emerald-300 hover:shadow-2xl sm:p-8">
           <div class="absolute left-0 right-0 top-0 h-1.5 bg-lime-400"></div>
 
           <div class="flex items-start justify-between gap-4">
@@ -493,7 +493,7 @@ useHead({
         <!-- =================================================
              iOS CARD
         ================================================== -->
-        <div class="group relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-7 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-emerald-300 hover:shadow-2xl sm:p-8">
+        <div class="public-module-card group relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-7 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-emerald-300 hover:shadow-2xl sm:p-8">
           <div class="absolute left-0 right-0 top-0 h-1.5 bg-slate-800"></div>
 
           <div class="flex items-start justify-between gap-4">
@@ -582,7 +582,7 @@ useHead({
         </div>
 
         <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          <div v-for="(step, index) in steps" :key="step.number" class="group relative rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm transition hover:-translate-y-1 hover:border-emerald-200 hover:shadow-xl">
+          <div v-for="(step, index) in steps" :key="step.number" class="public-module-card group relative rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm transition hover:-translate-y-1 hover:border-emerald-200 hover:shadow-xl">
             <div class="absolute right-4 top-4 text-[10px] font-black text-emerald-200">
               {{ step.number }}
             </div>
@@ -707,7 +707,7 @@ useHead({
         </div>
 
         <div class="mt-9 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          <div v-for="feature in features" :key="feature.title" class="group rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-emerald-200 hover:shadow-lg">
+          <div v-for="feature in features" :key="feature.title" class="public-module-card group rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-emerald-200 hover:shadow-lg">
             <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-xl transition group-hover:bg-lime-100">
               {{ feature.icon }}
             </div>

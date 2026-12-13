@@ -162,6 +162,14 @@ const isFormValid = computed(() => {
 
 // Check token on mount
 onMounted(() => {
+  if (authStore.tempName && !profile.name) {
+    profile.name = authStore.tempName
+  }
+  if (authStore.tempPassword && !profile.password) {
+    profile.password = authStore.tempPassword
+    profile.confirmPassword = authStore.tempPassword
+  }
+
   // Get token from query params
   if (route.query.token) {
     authStore.token = route.query.token as string
@@ -216,6 +224,9 @@ const handleComplete = async () => {
     console.log('Complete Profile Response:', response)
 
     if (response.success) {
+      authStore.tempName = ''
+      authStore.tempPassword = ''
+
       // Update user data
       if (response.data?.user) {
         authStore.user = response.data.user

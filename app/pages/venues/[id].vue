@@ -44,7 +44,7 @@
       <div v-else class="bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden">
 
         <!-- Main Image Hero -->
-        <div class="relative h-72 sm:h-96 w-full bg-slate-100">
+        <div class="relative h-80 sm:h-[30rem] w-full bg-slate-100">
           <img
             :src="getVenueImage(venue)"
             @error="handleImageError"

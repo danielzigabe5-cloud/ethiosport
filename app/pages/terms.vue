@@ -10,7 +10,7 @@ useHead({
 
 <template>
   <div class="mx-auto max-w-4xl px-5 py-20 text-slate-800 sm:px-8 lg:px-10">
-    <div class="mb-10">
+    <div class="mb-10 min-h-[280px] flex flex-col justify-center">
       <p class="text-sm font-bold uppercase tracking-[0.2em] text-emerald-600">Terms</p>
       <h1 class="mt-4 text-4xl font-black tracking-tight text-slate-900">Terms of Service</h1>
     </div>

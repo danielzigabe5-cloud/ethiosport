@@ -60,6 +60,7 @@ interface SportEvent {
    STATE
 ========================================================= */
 
+const homePage = ref<HTMLElement | null>(null)
 const venueSection = ref<HTMLElement | null>(null)
 
 const searchSport = ref('All Sports')
@@ -83,6 +84,7 @@ const openFaq = ref<number | null>(null)
 const currentHeroIndex = ref(0)
 
 let heroTimer: ReturnType<typeof setInterval> | null = null
+let sectionObserver: IntersectionObserver | null = null
 
 
 /* =========================================================
@@ -98,11 +100,39 @@ const heroImages = [
   venue7Image
 ]
 
+const heroVideos = [
+  'https://videos.pexels.com/video-files/15448985/15448985-hd_1920_1080_60fps.mp4',
+  'https://videos.pexels.com/video-files/33088228/14104182_1920_1080_50fps.mp4'
+]
+
+const currentHeroVideoIndex = ref(0)
+const isHeroVideoPlaying = ref(false)
+
+function advanceHeroVideo() {
+  isHeroVideoPlaying.value = false
+  currentHeroVideoIndex.value =
+    (currentHeroVideoIndex.value + 1) % heroVideos.length
+}
+
 onMounted(() => {
   heroTimer = setInterval(() => {
     currentHeroIndex.value =
       (currentHeroIndex.value + 1) % heroImages.length
   }, 4500)
+
+  const sections = homePage.value?.querySelectorAll<HTMLElement>('[data-scroll-reveal]')
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  if (sections?.length && !prefersReducedMotion && 'IntersectionObserver' in window) {
+    homePage.value?.classList.add('scroll-reveal-enabled')
+    sectionObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        entry.target.classList.toggle('is-visible', entry.isIntersecting)
+      })
+    }, { threshold: 0.12 })
+
+    sections.forEach((section) => sectionObserver?.observe(section))
+  }
 })
 
 onBeforeUnmount(() => {
@@ -110,6 +140,10 @@ onBeforeUnmount(() => {
     clearInterval(heroTimer)
     heroTimer = null
   }
+
+  sectionObserver?.disconnect()
+  sectionObserver = null
+  homePage.value?.classList.remove('scroll-reveal-enabled')
 })
 
 
@@ -393,15 +427,22 @@ function toggleFaq(index: number) {
 
 
 <template>
-  <div class="min-h-screen bg-[#f7faf8] text-slate-900">
+  <div
+    id="home-page"
+    ref="homePage"
+    class="min-h-screen bg-[#f7faf8] text-slate-900"
+  >
 
     <!-- =====================================================
          HERO
     ====================================================== -->
 
     <section
-      class="relative min-h-[680px] overflow-hidden bg-[#07150f]"
+      id="home-hero"
+      class="relative min-h-screen overflow-hidden bg-[#07150f]"
     >
+
+      <Navbar :overlay="true" />
 
       <!-- HERO SLIDES -->
       <div class="absolute inset-0">
@@ -412,16 +453,35 @@ function toggleFaq(index: number) {
           :src="image"
           alt="CombolojoSPORT sports venue"
           class="hero-image"
+          :loading="index === 0 ? 'eager' : 'lazy'"
+          :fetchpriority="index === 0 ? 'high' : 'auto'"
           :class="{
             'hero-image-active':
               currentHeroIndex === index
           }"
         />
 
-        <div class="absolute inset-0 bg-black/15"></div>
+        <video
+          :key="currentHeroVideoIndex"
+          :src="heroVideos[currentHeroVideoIndex]"
+          :poster="heroImages[currentHeroIndex]"
+          class="hero-video"
+          :class="{ 'hero-video-active': isHeroVideoPlaying }"
+          autoplay
+          muted
+          playsinline
+          preload="auto"
+          aria-hidden="true"
+          @playing="isHeroVideoPlaying = true"
+          @ended="advanceHeroVideo"
+        ></video>
 
         <div
-          class="absolute inset-0 bg-gradient-to-b from-[#07150f]/10 via-[#07150f]/10 to-[#07150f]/70"
+          class="absolute inset-0 z-[2] bg-gradient-to-r from-[#07150f]/80 via-[#07150f]/40 to-[#07150f]/10"
+        ></div>
+
+        <div
+          class="absolute inset-0 z-[3] bg-gradient-to-b from-[#07150f]/10 via-[#07150f]/10 to-[#07150f]/70"
         ></div>
 
       </div>
@@ -430,15 +490,15 @@ function toggleFaq(index: number) {
       <!-- HERO CONTENT -->
 
       <div
-        class="relative z-10 mx-auto flex min-h-[680px] max-w-7xl items-center justify-center px-6 py-20 lg:px-8"
+        class="relative z-10 mx-auto flex min-h-screen max-w-7xl items-center justify-start px-6 pb-16 pt-24 lg:px-8"
       >
 
-        <div class="w-full max-w-4xl text-center">
+        <div class="w-full max-w-6xl text-left">
 
           <!-- BADGE -->
 
           <div
-            class="mx-auto inline-flex items-center gap-3 rounded-full border border-white/15 bg-black/40 px-5 py-2 backdrop-blur-md"
+            class="inline-flex items-center gap-3 rounded-full border border-white/15 bg-black/40 px-5 py-2 backdrop-blur-md"
           >
 
             <span
@@ -459,7 +519,7 @@ function toggleFaq(index: number) {
           <!-- TITLE -->
 
           <h1
-            class="mx-auto mt-7 max-w-4xl text-4xl font-black leading-[1.05] tracking-tight text-white sm:text-5xl lg:text-7xl"
+            class="mt-7 max-w-6xl text-4xl font-black leading-[1.05] tracking-tight text-white sm:text-5xl lg:text-5xl"
           >
 
             Welcome to
@@ -477,7 +537,7 @@ function toggleFaq(index: number) {
 
           <!-- DECORATION -->
 
-          <div class="mt-7 flex justify-center gap-2">
+          <div class="mt-7 flex justify-start gap-2">
 
             <div
               class="h-1 w-14 rounded-full bg-lime-400"
@@ -493,7 +553,7 @@ function toggleFaq(index: number) {
           <!-- DESCRIPTION -->
 
           <p
-            class="mx-auto mt-7 max-w-2xl text-base leading-7 text-slate-100 sm:text-lg"
+            class="mt-7 max-w-2xl text-base leading-7 text-slate-100 sm:text-lg"
           >
             Discover trusted sports venues across Ethiopia,
             explore venue information and facilities, and find
@@ -501,7 +561,7 @@ function toggleFaq(index: number) {
           </p>
 
           <p
-            class="mx-auto mt-3 max-w-xl text-sm leading-6 text-white/65"
+            class="mt-3 max-w-xl text-sm leading-6 text-white/65"
           >
             Browse venues on our website and complete your
             booking through the CombolojoSPORT mobile application.
@@ -510,10 +570,10 @@ function toggleFaq(index: number) {
 
           <!-- SEARCH -->
 
-          <div class="mx-auto mt-9 max-w-3xl">
+          <div class="mt-9 max-w-3xl">
 
             <div
-              class="mb-2 flex items-center justify-center gap-2"
+              class="mb-2 flex items-center justify-start gap-2"
             >
               <span>🔎</span>
 
@@ -620,7 +680,7 @@ function toggleFaq(index: number) {
           <!-- TRUST -->
 
           <div
-            class="mt-7 flex flex-wrap justify-center gap-x-7 gap-y-3 text-xs font-bold text-white/80"
+            class="mt-7 flex flex-wrap justify-start gap-x-7 gap-y-3 text-xs font-bold text-white/80"
           >
 
             <span>✓ Verified venues</span>
@@ -667,7 +727,7 @@ function toggleFaq(index: number) {
          SPORTS CATEGORIES
     ====================================================== -->
 
-    <section class="bg-white py-16">
+    <section class="bg-white py-16" data-scroll-reveal>
 
       <div
         class="mx-auto max-w-7xl px-6 lg:px-8"
@@ -715,7 +775,7 @@ function toggleFaq(index: number) {
             v-for="sport in sports"
             :key="sport.name"
             type="button"
-            class="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 text-left shadow-sm transition duration-300 hover:-translate-y-1 hover:border-emerald-300 hover:bg-emerald-50/40 hover:shadow-xl"
+            class="public-module-card group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 text-left shadow-sm transition duration-300 hover:-translate-y-1 hover:border-emerald-300 hover:bg-emerald-50/40 hover:shadow-xl"
             @click="selectSport(sport.name)"
           >
 
@@ -766,6 +826,7 @@ function toggleFaq(index: number) {
 
     <section
       class="bg-[#f0f5f2] py-16"
+      data-scroll-reveal
     >
 
       <div
@@ -828,7 +889,7 @@ function toggleFaq(index: number) {
               }
             ]"
             :key="step.number"
-            class="relative rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-emerald-200 hover:shadow-xl"
+            class="public-module-card relative rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-emerald-200 hover:shadow-xl"
           >
 
             <span
@@ -871,6 +932,7 @@ function toggleFaq(index: number) {
     <section
       ref="venueSection"
       class="scroll-mt-20 bg-[#f7faf8] py-16"
+      data-scroll-reveal
     >
 
       <div
@@ -924,7 +986,7 @@ function toggleFaq(index: number) {
           <article
             v-for="venue in filteredVenues.slice(0, 4)"
             :key="venue.id"
-            class="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-emerald-200 hover:shadow-xl"
+            class="public-module-card group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-emerald-200 hover:shadow-xl"
           >
 
             <!-- IMAGE -->
@@ -1071,6 +1133,7 @@ function toggleFaq(index: number) {
 
     <section
       class="bg-white py-16"
+      data-scroll-reveal
     >
 
       <div
@@ -1121,7 +1184,7 @@ function toggleFaq(index: number) {
           <article
             v-for="event in events"
             :key="event.id"
-            class="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
+            class="public-module-card group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
           >
 
             <div
@@ -1198,6 +1261,7 @@ function toggleFaq(index: number) {
 
     <section
       class="relative overflow-hidden bg-gradient-to-br from-[#07150f] via-[#0f2f22] to-[#020907] py-20 text-white"
+      data-scroll-reveal
     >
 
       <div
@@ -1493,6 +1557,7 @@ function toggleFaq(index: number) {
 
     <section
       class="bg-white py-16"
+      data-scroll-reveal
     >
 
       <div
@@ -1578,6 +1643,7 @@ function toggleFaq(index: number) {
 
     <section
       class="bg-[#f0f5f2] py-16"
+      data-scroll-reveal
     >
 
       <div
@@ -1756,7 +1822,7 @@ function toggleFaq(index: number) {
 
             <button
               type="button"
-              class="rounded-xl bg-emerald-700 px-6 py-3 text-sm font-black text-white shadow-lg transition hover:bg-emerald-800"
+              class="booking-cta rounded-xl bg-[#16A34A] px-6 py-3 text-sm font-black text-white shadow-lg transition hover:bg-[#15803D]"
               @click="bookVenue"
             >
               Download App to Book
@@ -1900,6 +1966,8 @@ function toggleFaq(index: number) {
 .hero-image {
   position: absolute;
   inset: 0;
+  z-index: 0;
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -1913,8 +1981,66 @@ function toggleFaq(index: number) {
 }
 
 .hero-image-active {
+  z-index: 1;
   opacity: 1;
   transform: scale(1);
+}
+
+.hero-video {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 900ms ease-in-out;
+}
+
+.hero-video-active {
+  opacity: 1;
+}
+
+:global(#home-page.scroll-reveal-enabled [data-scroll-reveal]) {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 650ms ease,
+    transform 650ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+:global(#home-page.scroll-reveal-enabled [data-scroll-reveal].is-visible) {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.booking-cta {
+  animation: booking-cta-pulse 2.6s ease-in-out infinite;
+}
+
+@keyframes booking-cta-pulse {
+  0%, 100% {
+    box-shadow: 0 10px 24px rgba(5, 150, 105, 0.2);
+    transform: translateY(0);
+  }
+
+  50% {
+    box-shadow: 0 12px 30px rgba(5, 150, 105, 0.38);
+    transform: translateY(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global(#home-page [data-scroll-reveal]) {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .booking-cta {
+    animation: none;
+  }
 }
 
 

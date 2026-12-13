@@ -1,6 +1,6 @@
 <template>
-  <NuxtLink :to="`/venues/${venue.id}`" class="group">
-    <div class="bg-white dark:bg-gray-800 rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300">
+  <NuxtLink :to="`/venues/${venue.id}`" class="group block">
+    <div class="public-module-card border border-transparent bg-white dark:bg-gray-800 rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300">
       <div class="relative h-48 bg-gray-300 dark:bg-gray-700">
         <div class="w-full h-full flex items-center justify-center text-gray-500 dark:text-gray-400">
           <Icon name="lucide:stadium" class="w-12 h-12" />

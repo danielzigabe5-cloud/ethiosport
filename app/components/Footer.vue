@@ -261,34 +261,37 @@
         </p>
 
         <!-- LEGAL LINKS -->
-        <div
-          class="flex items-center gap-5 text-xs"
+        <nav
+          aria-label="Legal policies"
+          class="flex flex-wrap items-center justify-center gap-x-5 gap-y-3 text-xs md:justify-end"
         >
           <NuxtLink
-            to="/privacy"
-            class="text-slate-500 transition-colors hover:text-[#94FF2B]"
+            to="/policy"
+            class="text-slate-500 transition-colors hover:text-[#94FF2B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#94FF2B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1220]"
           >
-            Privacy
+            Terms &amp; Booking Policy
           </NuxtLink>
 
           <NuxtLink
-            to="/terms"
-            class="text-slate-500 transition-colors hover:text-[#94FF2B]"
+            to="/policy#refund"
+            class="text-slate-500 transition-colors hover:text-[#94FF2B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#94FF2B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1220]"
           >
-            Terms
+            Cancellation &amp; Refund
           </NuxtLink>
 
-          <span
-            class="hidden h-1 w-1 rounded-full bg-slate-700 sm:block"
-            aria-hidden="true"
-          ></span>
+          <NuxtLink
+            to="/policy#privacy"
+            class="text-slate-500 transition-colors hover:text-[#94FF2B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#94FF2B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1220]"
+          >
+            Privacy Policy
+          </NuxtLink>
 
           <span
             class="font-semibold text-[#94FF2B]"
           >
             Ethiopia
           </span>
-        </div>
+        </nav>
 
       </div>
     </div>

@@ -1,83 +1,70 @@
 ```vue
 <template>
   <nav
-    class="fixed top-0 left-0 right-0 z-[100] w-full
-           bg-white/95 backdrop-blur-md
-           border-b border-slate-200 shadow-sm
-           font-['Noto_Sans_Ethiopic',sans-serif]"
+    ref="navRef"
+    class="top-0 left-0 right-0 z-[100] w-full font-['Noto_Sans_Ethiopic',sans-serif]"
+    :class="navClass"
   >
-    <!-- TOP BAR: visible across pages -->
-    <div class="bg-gradient-to-r from-[#FCE58A] via-[#F7B731] to-[#F59E0B] text-white shadow-[0_1px_0_rgba(15,23,42,0.06)]">
-      <div class="mx-auto flex min-h-11 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-        <div class="flex min-w-0 items-center gap-3 text-xs sm:text-sm">
-          <span class="hidden items-center rounded-full border border-white/25 bg-white/10 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#0F172A] shadow-sm sm:inline-flex">
-            Developed by internship student
-          </span>
+    <!-- TOP BAR: collapses when the page is scrolled -->
+    <div
+      v-if="!props.overlay"
+      class="overflow-hidden transition-[max-height,opacity] duration-300 ease-in-out"
+      :class="isScrolled ? 'pointer-events-none max-h-0 opacity-0' : 'max-h-9 opacity-100'"
+      :aria-hidden="isScrolled"
+      :inert="isScrolled"
+    >
+      <div class="bg-gradient-to-r from-[#FCE58A] via-[#F7B731] to-[#F59E0B] text-white shadow-[0_1px_0_rgba(15,23,42,0.06)]">
+        <div class="mx-auto flex min-h-8 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+          <div class="flex min-w-0 items-center gap-3 text-xs sm:text-sm">
+           
+              <i class="text-black/85">Developed by internship students</i>
+            
 
-          <a
-            href="mailto:info@combolojo.com"
-            class="inline-flex min-w-0 items-center gap-2 text-[#0F172A]/90 transition duration-200 hover:text-[#0F172A]"
-          >
-            <Icon name="lucide:mail" class="h-4 w-4 shrink-0" />
-            <span class="truncate">info@combolojo.com</span>
-          </a>
+            <a
+              href="tel:+251911000000"
+              class="hidden items-center gap-2 text-[#0F172A]/85 transition duration-200 hover:text-[#0F172A] md:inline-flex"
+            >
+              <Icon name="lucide:phone" class="h-4 w-4" />
+              +251 945 800 348/941 424 529
+            </a>
 
-          <a
-            href="tel:+251911000000"
-            class="hidden items-center gap-2 text-[#0F172A]/85 transition duration-200 hover:text-[#0F172A] md:inline-flex"
-          >
-            <Icon name="lucide:phone" class="h-4 w-4" />
-            +251 945 800 348
-          </a>
+          </div>
 
-          <span class="hidden items-center gap-2 text-[#0F172A]/80 xl:inline-flex">
-            <Icon name="lucide:map-pin" class="h-3.5 w-3.5" />
-            Addis Ababa, Ethiopia
-          </span>
-        </div>
-
-        <NuxtLink
-          to="/download-app"
-          class="hidden min-w-0 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-center text-[11px] font-semibold text-white transition-all duration-200 hover:bg-white/15 hover:shadow-sm sm:inline-flex"
-        >
-          <span class="truncate">Discover sports venues across Ethiopia!</span>
-          <span class="hidden rounded-full bg-[#0F172A]/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white md:inline-block">
-            Download App
-          </span>
-        </NuxtLink>
-
-        <div class="flex shrink-0 items-center gap-2 sm:gap-3">
           <NuxtLink
-            to="/events"
-            class="hidden items-center gap-2 rounded-full bg-[#0F172A]/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-white transition-all duration-200 hover:bg-[#0F172A]/15 sm:inline-flex"
+            to="/download-app"
+            class="hidden min-w-0 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-center text-[11px] font-semibold text-white transition-all duration-200 hover:bg-white/15 hover:shadow-sm sm:inline-flex"
           >
-            <Icon name="lucide:calendar-days" class="h-3.5 w-3.5" />
-            Upcoming Events
+            <span class="truncate">Discover sports venues across Ethiopia!</span>
+            <span class="hidden rounded-full bg-[#0F172A]/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white md:inline-block">
+              Download App
+            </span>
           </NuxtLink>
 
-          <span class="hidden text-xs text-white/85 sm:inline">
-            Follow Combolojo
-          </span>
+          <div class="flex shrink-0 items-center gap-2 sm:gap-3">
+            <span class="hidden text-xs text-white/85 sm:inline">
+              Follow Combolojo
+            </span>
 
-          <a
-            v-for="social in socialLinks"
-            :key="social.label"
-            :href="social.url"
-            :aria-label="social.label"
-            :title="social.label"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="flex h-7 w-7 items-center justify-center rounded-md text-white/90 transition-all duration-200 hover:bg-white/15 hover:text-white hover:shadow-sm"
-          >
-            <Icon :name="social.icon" class="w-4 h-4" />
-          </a>
+            <a
+              v-for="social in topBarSocialLinks"
+              :key="social.label"
+              :href="social.url"
+              :aria-label="social.label"
+              :title="social.label"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex h-7 w-7 items-center justify-center rounded-md text-white/90 transition-all duration-200 hover:bg-white/15 hover:text-white hover:shadow-sm"
+            >
+              <Icon :name="social.icon" class="w-4 h-4" />
+            </a>
+          </div>
         </div>
       </div>
     </div>
 
     <!-- MAIN NAVBAR -->
     <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="h-16 lg:h-[76px] flex items-center justify-between gap-4">
+      <div class="h-14 lg:h-16 flex items-center justify-between gap-4">
 
         <!-- LOGO -->
         <NuxtLink
@@ -89,10 +76,11 @@
             <div
               class="w-10 h-10 sm:w-11 sm:h-11 rounded-lg
                      overflow-hidden flex items-center justify-center
-                     bg-slate-100 border border-slate-200 flex-shrink-0"
+                     flex-shrink-0"
+              :class="props.overlay ? 'bg-transparent' : 'bg-slate-100 border border-slate-200'"
             >
               <img
-                src="/images/venue.svg"
+               src="~/assets/images/venue.jpg"
                 alt="CombolojoSPORT Logo"
                 class="w-full h-full object-cover"
               />
@@ -101,17 +89,22 @@
             <div class="flex flex-col">
               <div class="flex items-center gap-1">
                 <span
-                  class="text-xl sm:text-2xl font-black tracking-tight text-slate-900"
+                  class="text-xl sm:text-2xl font-black tracking-tight"
+                  :class="isOnHero ? 'text-white' : 'text-slate-900'"
                 >
                   COMBOLOJO
                 </span>
                 <span
-                  class="text-xl sm:text-2xl font-black text-[#16A34A]"
+                  class="text-xl sm:text-2xl font-black"
+                  :class="isOnHero ? 'text-lime-400' : 'text-[#16A34A]'"
                 >
                   SPORT
                 </span>
               </div>
-              <span class="mt-0.5 text-[9px] font-bold uppercase tracking-[0.2em] text-slate-500">
+              <span
+                class="mt-0.5 text-[9px] font-bold uppercase tracking-[0.2em]"
+                :class="isOnHero ? 'text-white/70' : 'text-slate-500'"
+              >
                 Venue Booking
               </span>
             </div>
@@ -126,17 +119,19 @@
             :to="item.path"
             class="relative px-3 xl:px-4 py-2 text-sm font-semibold
                    transition-all duration-200 whitespace-nowrap"
-            :class="
-              isActivePath(item.path)
-                ? 'text-[#16A34A]'
-                : 'text-slate-600 hover:text-[#16A34A]'
-            "
+            :class="isActivePath(item.path)
+              ? (props.overlay
+                ? (isOnHero ? 'text-lime-300 hover:text-lime-400' : 'text-[#16A34A] hover:text-[#16A34A]')
+                : 'text-[#16A34A]')
+              : (props.overlay
+                ? (isOnHero ? 'text-white/90 hover:text-lime-400' : 'text-slate-600 hover:text-[#16A34A]')
+                : 'text-slate-600 hover:text-[#16A34A]')"
           >
             {{ item.label }}
 
             <span
-              v-if="isActivePath(item.path)"
-              class="absolute left-3 right-3 -bottom-[17px]
+              v-if="isActivePath(item.path) && !props.overlay"
+              class="absolute left-3 right-3 -bottom-[11px]
                      h-[3px] rounded-full bg-[#16A34A]"
             />
           </NuxtLink>
@@ -147,25 +142,51 @@
 
           <!-- ADD VENUE -->
           <NuxtLink
-            v-if="canAddVenue"
+            v-if="props.overlay ? !isAdmin : canAddVenue"
             :to="
               isLoggedIn
                 ? '/venues/create'
                 : '/auth?redirect=/venues/create'
             "
-            class="hidden md:flex items-center gap-2
-                   bg-[#16A34A] hover:bg-[#15803D] text-white
-                   px-4 xl:px-5 py-2.5 rounded-lg
-                   text-sm font-bold shadow-sm transition-all
-                   active:scale-95"
+            class="items-center gap-2 px-4 xl:px-5 py-2.5 rounded-lg text-sm font-bold shadow-sm transition-all active:scale-95"
+            :class="[
+              props.overlay ? 'hidden lg:flex' : 'hidden md:flex',
+              props.overlay && isOnHero
+                ? 'bg-lime-400 text-slate-950 hover:bg-lime-300'
+                : 'bg-[#16A34A] text-white hover:bg-[#15803D]'
+            ]"
           >
             <Icon name="lucide:plus" class="w-4 h-4" />
             Add Venue
           </NuxtLink>
 
+          <div
+            v-if="!isLoggedIn"
+            class="hidden lg:flex items-center gap-2"
+          >
+            <NuxtLink
+              to="/auth"
+              class="inline-flex items-center rounded-lg border px-4 py-2.5 text-sm font-bold transition-colors"
+              :class="isOnHero
+                ? 'border-white/30 text-white hover:bg-white/10 hover:text-lime-300'
+                : 'border-slate-300 text-slate-700 hover:border-[#16A34A] hover:text-[#16A34A]'"
+            >
+              Sign In
+            </NuxtLink>
+            <NuxtLink
+              to="/auth?mode=register"
+              class="inline-flex items-center rounded-lg px-4 py-2.5 text-sm font-bold transition-colors"
+              :class="isOnHero
+                ? 'bg-lime-400 text-slate-950 hover:bg-lime-300'
+                : 'bg-[#16A34A] text-white hover:bg-[#15803D]'"
+            >
+              Register
+            </NuxtLink>
+          </div>
+
           <!-- LOGGED-IN USER DROPDOWN -->
           <div
-            v-if="isLoggedIn"
+            v-if="isLoggedIn && !props.overlay"
             ref="dropdownRef"
             class="relative"
           >
@@ -292,18 +313,6 @@
             </Transition>
           </div>
 
-          <!-- SIGN IN -->
-          <NuxtLink
-            v-else
-            to="/auth"
-            class="hidden sm:flex items-center px-4 py-2.5 rounded-lg
-                   border border-slate-300 text-slate-700
-                   hover:border-[#16A34A] hover:text-[#16A34A]
-                   text-sm font-bold transition-all"
-          >
-            Sign In
-          </NuxtLink>
-
           <!-- MOBILE MENU BUTTON -->
           <button
             type="button"
@@ -311,12 +320,17 @@
             :aria-expanded="isOpen"
             aria-controls="mobile-navigation"
             :aria-label="isOpen ? 'Close menu' : 'Open menu'"
-            class="lg:hidden w-10 h-10 flex items-center justify-center
-                   rounded-lg bg-slate-100 hover:bg-slate-200"
+            class="w-10 h-10 lg:hidden flex items-center justify-center rounded-lg transition"
+            :class="props.overlay
+              ? (isOnHero
+                ? 'bg-white/10 text-white hover:bg-white/20 hover:text-lime-400'
+                : 'bg-emerald-50 text-slate-700 hover:bg-emerald-100 hover:text-[#16A34A]')
+              : 'lg:hidden bg-slate-100 hover:bg-slate-200'"
           >
             <Icon
               :name="isOpen ? 'lucide:x' : 'lucide:menu'"
-              class="w-5 h-5 text-slate-700"
+              class="w-5 h-5"
+              :class="props.overlay && isOnHero ? 'text-white' : 'text-slate-700'"
             />
           </button>
         </div>
@@ -335,12 +349,16 @@
       <div
         v-if="isOpen"
         id="mobile-navigation"
-        class="lg:hidden bg-white border-t border-slate-200
-               shadow-xl p-4 max-h-[70vh] overflow-y-auto"
+        class="p-4 max-h-[70vh] overflow-y-auto"
+        :class="props.overlay
+          ? (isOnHero
+            ? 'absolute right-4 top-full mt-2 w-72 rounded-xl border border-white/10 bg-slate-950/95 text-white shadow-2xl backdrop-blur-xl'
+            : 'absolute right-4 top-full mt-2 w-72 rounded-xl border border-slate-200 bg-white text-slate-800 shadow-2xl')
+          : 'lg:hidden border-t border-slate-200 bg-white shadow-xl'"
       >
         <!-- ADD VENUE -->
         <NuxtLink
-          v-if="canAddVenue"
+          v-if="props.overlay ? !isAdmin : canAddVenue"
           :to="
             isLoggedIn
               ? '/venues/create'
@@ -390,11 +408,13 @@
             @click="isOpen = false"
             class="flex items-center gap-3 px-4 py-3 rounded-lg
                    text-sm font-semibold transition"
-            :class="
-              isActivePath(item.path)
-                ? 'bg-green-50 text-[#16A34A]'
-                : 'text-slate-700 hover:bg-slate-50'
-            "
+            :class="isActivePath(item.path)
+              ? (props.overlay
+                ? (isOnHero ? 'bg-white/10 text-lime-300' : 'bg-emerald-50 text-[#16A34A]')
+                : 'bg-green-50 text-[#16A34A]')
+              : (props.overlay
+                ? (isOnHero ? 'text-white/90 hover:bg-white/10 hover:text-lime-400' : 'text-slate-700 hover:bg-emerald-50 hover:text-[#16A34A]')
+                : 'text-slate-700 hover:bg-slate-50')"
           >
             <Icon :name="item.icon" class="w-5 h-5" />
             {{ item.label }}
@@ -404,15 +424,27 @@
         <!-- MOBILE AUTH -->
         <div
           v-if="!isLoggedIn"
-          class="mt-3 pt-3 border-t border-slate-200"
+          class="mt-3 pt-3 border-t"
+          :class="props.overlay && isOnHero ? 'border-white/20' : 'border-slate-200'"
         >
           <NuxtLink
             to="/auth"
             @click="isOpen = false"
-            class="flex items-center justify-center border
-                   border-slate-300 text-slate-700 py-3 rounded-lg font-bold"
+            class="flex items-center justify-center rounded-lg border py-3 font-bold transition"
+            :class="props.overlay
+              ? (isOnHero
+                ? 'border-white/30 text-white hover:bg-white/10'
+                : 'border-slate-300 text-slate-700 hover:bg-emerald-50')
+              : 'border-slate-300 text-slate-700 hover:bg-slate-50'"
           >
             Sign In
+          </NuxtLink>
+          <NuxtLink
+            to="/auth?mode=register"
+            @click="isOpen = false"
+            class="mt-2 flex items-center justify-center rounded-lg bg-[#16A34A] py-3 font-bold text-white transition hover:bg-[#15803D]"
+          >
+            Register
           </NuxtLink>
         </div>
 
@@ -509,6 +541,13 @@ import {
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '~/stores/auth'
 
+const props = withDefaults(defineProps<{
+  overlay?: boolean
+}>(), {
+  overlay: false,
+})
+
+const navRef = ref<HTMLElement | null>(null)
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
@@ -516,7 +555,25 @@ const config = useRuntimeConfig()
 
 const isOpen = ref(false)
 const isDropdownOpen = ref(false)
+const isScrolled = ref(false)
+const hasPassedHero = ref(false)
 const dropdownRef = ref<HTMLElement | null>(null)
+const isOnHero = computed(() => props.overlay && !hasPassedHero.value)
+const navClass = computed(() => {
+  if (!props.overlay) {
+    return 'fixed border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md'
+  }
+
+  if (!isScrolled.value) {
+    return 'absolute bg-transparent transition-colors duration-300'
+  }
+
+  if (hasPassedHero.value) {
+    return 'fixed border-b border-slate-200 bg-white/95 shadow-md backdrop-blur-md transition-colors duration-300'
+  }
+
+  return 'fixed bg-transparent transition-colors duration-300'
+})
 
 /* Official Combolojo social accounts used elsewhere in the app. */
 const socialLinks = [
@@ -546,6 +603,10 @@ const socialLinks = [
     icon: 'simple-icons:youtube',
   },
 ]
+
+const topBarSocialLinks = socialLinks.filter(
+  ({ label }) => !['Facebook', 'TikTok', 'Telegram'].includes(label)
+)
 
 /* AUTH STATE */
 const isLoggedIn = computed(() => !!authStore?.token)
@@ -645,8 +706,8 @@ const profileLink = computed(() => {
 /* KEEP YOUR EXISTING NAVIGATION ROUTES */
 const navItems = [
   { path: '/', label: 'Home', icon: 'lucide:home' },
-  { path: '/about', label: 'About', icon: 'lucide:info' },
   { path: '/venues', label: 'Venues', icon: 'lucide:map-pin' },
+  { path: '/about', label: 'About', icon: 'lucide:info' },
   { path: '/blogs', label: 'Blogs', icon: 'lucide:newspaper' },
   { path: '/justplay', label: 'Just Play', icon: 'lucide:play-circle' },
   { path: '/contact', label: 'Contact', icon: 'lucide:phone' },
@@ -688,6 +749,18 @@ const handleClickOutside = (event: MouseEvent) => {
   }
 }
 
+const handleScroll = () => {
+  isScrolled.value = window.scrollY > 0
+
+  if (props.overlay) {
+    const hero = document.getElementById('home-hero')
+    const navHeight = navRef.value?.getBoundingClientRect().height ?? 0
+    hasPassedHero.value = hero
+      ? hero.getBoundingClientRect().bottom <= navHeight
+      : false
+  }
+}
+
 /* LIFECYCLE */
 onMounted(() => {
   if (authStore?.init) {
@@ -699,10 +772,15 @@ onMounted(() => {
   }
 
   document.addEventListener('click', handleClickOutside)
+  handleScroll()
+  window.addEventListener('scroll', handleScroll, { passive: true })
+  window.addEventListener('resize', handleScroll)
 })
 
 onUnmounted(() => {
   document.removeEventListener('click', handleClickOutside)
+  window.removeEventListener('scroll', handleScroll)
+  window.removeEventListener('resize', handleScroll)
 })
 
 /* CLOSE MENUS AFTER NAVIGATION */

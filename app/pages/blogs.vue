@@ -407,7 +407,7 @@ onMounted(() => {
 
         <!-- STEPS -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div v-for="step in bookingSteps" :key="step.id" class="group relative bg-white border border-slate-200 rounded-2xl p-6 hover:border-emerald-400 transition-all duration-300">
+          <div v-for="step in bookingSteps" :key="step.id" class="public-module-card group relative bg-white border border-slate-200 rounded-2xl p-6 hover:border-emerald-400 transition-all duration-300">
             <div class="flex items-center justify-between mb-7">
               <div class="w-12 h-12 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-xl">
                 {{ step.icon }}
@@ -473,7 +473,7 @@ onMounted(() => {
 
         <!-- FEATURED ARTICLE -->
         <div v-if="featuredBlog && filteredBlogs.some(b => b.id === featuredBlog.id)" class="mb-12">
-          <article class="group grid lg:grid-cols-2 bg-gray-50 border border-gray-200 rounded-2xl overflow-hidden">
+          <article class="public-module-card group grid lg:grid-cols-2 bg-gray-50 border border-gray-200 rounded-2xl overflow-hidden">
             <!-- IMAGE -->
             <button
               type="button"
@@ -554,7 +554,7 @@ onMounted(() => {
           <article
             v-for="blog in otherBlogs"
             :key="blog.id"
-            class="group bg-white border border-gray-200 rounded-2xl overflow-hidden hover:border-green-400 transition-all duration-300"
+            class="public-module-card group bg-white border border-gray-200 rounded-2xl overflow-hidden hover:border-green-400 transition-all duration-300"
           >
             <!-- IMAGE -->
             <button
@@ -789,7 +789,7 @@ onMounted(() => {
                     :key="related.id"
                     type="button"
                     @click="openBlog(related)"
-                    class="group text-left bg-white border border-slate-200 rounded-xl overflow-hidden hover:border-emerald-400 hover:shadow-md transition"
+                    class="public-module-card group text-left bg-white border border-slate-200 rounded-xl overflow-hidden hover:border-emerald-400 hover:shadow-md transition"
                   >
                     <div class="h-24 overflow-hidden bg-slate-100">
                       <img

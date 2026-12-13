@@ -213,7 +213,7 @@ function registerVenue() {
          1. HERO SECTION
     ====================================================== -->
 
-    <section class="about-hero relative flex min-h-[540px] items-center overflow-hidden">
+    <section class="about-hero relative flex min-h-[600px] items-center overflow-hidden">
       <!-- Background image -->
       <img
         :src="venueImg"
@@ -368,7 +368,7 @@ function registerVenue() {
           <div
             v-for="stat in stats"
             :key="stat.id"
-            class="stat-card group rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-md transition duration-300 hover:-translate-y-1 hover:border-emerald-300 hover:shadow-xl"
+            class="public-module-card stat-card group rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-md transition duration-300 hover:-translate-y-1 hover:border-emerald-300 hover:shadow-xl"
           >
             <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 shadow-sm transition duration-300 group-hover:scale-110 group-hover:bg-emerald-100">
               <!-- Users -->
@@ -421,13 +421,13 @@ function registerVenue() {
             event, our goal is to make the process simple and convenient.
           </p>
           <div class="mt-7 flex flex-wrap gap-3">
-            <div class="tag-card rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md">
+            <div class="public-module-card tag-card rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md">
               ⚽ Players
             </div>
-            <div class="tag-card rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md">
+            <div class="public-module-card tag-card rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md">
               🏟️ Venues
             </div>
-            <div class="tag-card rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md">
+            <div class="public-module-card tag-card rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md">
               🤝 Communities
             </div>
           </div>
@@ -480,14 +480,14 @@ function registerVenue() {
           </p>
         </div>
         <div class="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
-          <div class="purpose-card group rounded-2xl border border-slate-200 bg-slate-50 p-7 transition duration-300 hover:-translate-y-1 hover:border-emerald-300 hover:shadow-xl">
+          <div class="public-module-card purpose-card group rounded-2xl border border-slate-200 bg-slate-50 p-7 transition duration-300 hover:-translate-y-1 hover:border-emerald-300 hover:shadow-xl">
             <div class="flex h-14 w-14 items-center justify-center rounded-xl bg-emerald-100 text-2xl shadow-sm">🎯</div>
             <h3 class="mt-5 text-xl font-black text-slate-900">Our Mission</h3>
             <p class="mt-3 text-sm leading-7 text-slate-600">
               To make sports venue discovery and booking easier while connecting players, teams, venue partners and communities through one accessible digital platform.
             </p>
           </div>
-          <div class="purpose-card group rounded-2xl border border-slate-200 bg-slate-50 p-7 transition duration-300 hover:-translate-y-1 hover:border-lime-300 hover:shadow-xl">
+          <div class="public-module-card purpose-card group rounded-2xl border border-slate-200 bg-slate-50 p-7 transition duration-300 hover:-translate-y-1 hover:border-lime-300 hover:shadow-xl">
             <div class="flex h-14 w-14 items-center justify-center rounded-xl bg-lime-100 text-2xl shadow-sm">🚀</div>
             <h3 class="mt-5 text-xl font-black text-slate-900">Our Vision</h3>
             <p class="mt-3 text-sm leading-7 text-slate-600">
@@ -515,7 +515,7 @@ function registerVenue() {
           <div
             v-for="(feature, index) in features"
             :key="index"
-            class="feature-card group rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-emerald-300 hover:shadow-xl"
+            class="public-module-card feature-card group rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-emerald-300 hover:shadow-xl"
           >
             <div class="feature-icon flex h-13 w-13 items-center justify-center rounded-xl bg-emerald-50 text-2xl shadow-sm transition duration-300 group-hover:scale-110 group-hover:bg-emerald-100">
               {{ feature.icon }}
@@ -673,7 +673,7 @@ function registerVenue() {
           </p>
         </div>
         <div class="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
-          <div class="platform-card rounded-3xl border border-slate-200 bg-white p-7 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl">
+          <div class="public-module-card platform-card rounded-3xl border border-slate-200 bg-white p-7 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl">
             <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-900 text-2xl shadow-lg">🌐</div>
             <h3 class="mt-5 text-xl font-black text-slate-900">CombolojoSPORT Website</h3>
             <p class="mt-3 text-sm leading-7 text-slate-600">
@@ -688,7 +688,7 @@ function registerVenue() {
               Explore Venues →
             </button>
           </div>
-          <div class="platform-card rounded-3xl border border-emerald-200 bg-emerald-50 p-7 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl">
+          <div class="public-module-card platform-card rounded-3xl border border-emerald-200 bg-emerald-50 p-7 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl">
             <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-600 text-2xl text-white shadow-lg shadow-emerald-600/20">📱</div>
             <h3 class="mt-5 text-xl font-black text-slate-900">CombolojoSPORT Mobile App</h3>
             <p class="mt-3 text-sm leading-7 text-slate-600">
@@ -723,7 +723,7 @@ function registerVenue() {
             v-for="city in subCities"
             :key="city"
             to="/venues"
-            class="location-card group rounded-xl border border-slate-200 bg-white p-4 text-center shadow-sm transition duration-300 hover:-translate-y-1 hover:border-emerald-400 hover:shadow-lg"
+            class="public-module-card location-card group rounded-xl border border-slate-200 bg-white p-4 text-center shadow-sm transition duration-300 hover:-translate-y-1 hover:border-emerald-400 hover:shadow-lg"
           >
             <div class="mx-auto flex h-11 w-11 items-center justify-center rounded-lg bg-emerald-50 text-lg transition group-hover:bg-emerald-100">📍</div>
             <div class="mt-3 text-xs font-bold text-slate-700 group-hover:text-emerald-700">{{ city }}</div>
@@ -748,7 +748,7 @@ function registerVenue() {
           <div
             v-for="(review, index) in reviews"
             :key="index"
-            class="review-card rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-emerald-200 hover:shadow-xl"
+            class="public-module-card review-card rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-emerald-200 hover:shadow-xl"
           >
             <div class="text-4xl font-black leading-none text-emerald-500">“</div>
             <p class="mt-2 text-sm leading-7 italic text-slate-600">{{ review.comment }}</p>
@@ -1021,7 +1021,7 @@ a:focus-visible {
 ========================================================= */
 
 @media (max-width: 640px) {
-  .about-hero { min-height: 620px; }
+  .about-hero { min-height: 600px; }
   .hero-background { object-position: center center; }
   .hero-neutral-overlay { background: rgba(0, 0, 0, 0.35); }
   .hero-title { font-size: 2.5rem; line-height: 1.08; }
@@ -1037,7 +1037,7 @@ a:focus-visible {
 ========================================================= */
 
 @media (min-width: 641px) and (max-width: 1024px) {
-  .about-hero { min-height: 580px; }
+  .about-hero { min-height: 600px; }
   .hero-title { font-size: 3.6rem; }
   .hero-background { object-position: center center; }
 }
