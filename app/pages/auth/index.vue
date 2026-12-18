@@ -1,12 +1,10 @@
-
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue'
-import { useRouter, useRoute } from 'vue-router'
-import { useAuthStore } from '@/stores/auth'
+import { useAuthStore } from '~/stores/auth'
 import authHeroImage from '~/assets/images/venues20.jpg'
 
 definePageMeta({
-  layout: false
+  layout: false,
 })
 
 const router = useRouter()
@@ -16,6 +14,7 @@ const authStore = useAuthStore()
 const isLogin = ref(route.query.mode !== 'register')
 const loading = ref(false)
 const showPassword = ref(false)
+const showConfirmPassword = ref(false)
 
 const dashboardLink = computed(() => {
   const role = String(authStore.user?.role || '')
@@ -46,7 +45,7 @@ const resolveRedirect = (): string => {
 const feedback = reactive({
   show: false,
   message: '',
-  type: 'success' as 'success' | 'error'
+  type: 'success' as 'success' | 'error',
 })
 
 const showAlert = (
@@ -63,7 +62,7 @@ const form = reactive({
   email: '',
   phone: '',
   password: '',
-  confirmPassword: ''
+  confirmPassword: '',
 })
 
 const errors = reactive({
@@ -71,7 +70,7 @@ const errors = reactive({
   email: '',
   phone: '',
   password: '',
-  confirmPassword: ''
+  confirmPassword: '',
 })
 
 const validateName = () => {
@@ -126,14 +125,14 @@ const validatePhone = () => {
     return true
   }
 
-  const phone = form.phone.replace(/\s/g, '')
+  const phone = form.phone.replace(/\s+/g, '')
 
   if (!phone) {
     errors.phone = 'Phone number is required'
     return false
   }
 
-  const phoneRegex = /^\+?[0-9]{9,12}$/
+  const phoneRegex = /^\+?[0-9]{9,15}$/
 
   if (!phoneRegex.test(phone)) {
     errors.phone = 'Enter a valid phone number, e.g. +251911111111'
@@ -232,9 +231,13 @@ const isFormValid = computed(() => {
   )
 })
 
-const toggleMode = () => {
-  isLogin.value = !isLogin.value
+const setMode = (mode: 'login' | 'register') => {
+  const nextIsLogin = mode === 'login'
+  if (isLogin.value === nextIsLogin) return
+
+  isLogin.value = nextIsLogin
   showPassword.value = false
+  showConfirmPassword.value = false
 
   form.password = ''
   form.confirmPassword = ''
@@ -246,6 +249,15 @@ const toggleMode = () => {
   errors.confirmPassword = ''
 
   feedback.show = false
+}
+
+const extractErrorMessage = (error: unknown): string => {
+  if (error instanceof Error) return error.message
+  if (typeof error === 'object' && error !== null && 'message' in error) {
+    const msg = (error as { message?: unknown }).message
+    if (typeof msg === 'string' && msg.trim()) return msg
+  }
+  return 'Connection error. Please check the backend.'
 }
 
 onMounted(() => {
@@ -266,44 +278,45 @@ const handleSubmit = async () => {
     if (isLogin.value) {
       const res = await authStore.login({
         email: form.email.trim(),
-        password: form.password
+        password: form.password,
       })
 
-      if (res.success) {
+      if (res?.success) {
         showAlert('Login successful!', 'success')
 
         setTimeout(() => {
           router.replace(resolveRedirect())
         }, 800)
       } else {
-        showAlert('Login failed. Please check your credentials.', 'error')
+        showAlert(
+          res?.message || 'Login failed. Please check your credentials.',
+          'error'
+        )
       }
     } else {
       const res = await authStore.sendOTP({
         email: form.email.trim(),
         phone: form.phone.trim(),
-        name: form.name.trim()
+        name: form.name.trim(),
       })
 
-      if (res.success) {
+      if (res?.success) {
         authStore.tempPassword = form.password
         showAlert('OTP sent successfully!', 'success')
 
         router.push({
           path: '/auth/otp',
-          query: { email: form.email.trim() }
+          query: { email: form.email.trim() },
         })
       } else {
-        showAlert('Unable to send OTP. Please try again.', 'error')
+        showAlert(
+          res?.message || 'Unable to send OTP. Please try again.',
+          'error'
+        )
       }
     }
   } catch (error: unknown) {
-    const message =
-      error instanceof Error
-        ? error.message
-        : 'Connection error. Please check the backend.'
-
-    showAlert(message, 'error')
+    showAlert(extractErrorMessage(error), 'error')
     console.error('Authentication error:', error)
   } finally {
     loading.value = false
@@ -318,20 +331,47 @@ const handleSubmit = async () => {
     <section
       class="grid w-full max-w-5xl overflow-hidden rounded-[2rem] border-2 border-white bg-[#07150f] shadow-2xl shadow-emerald-950/15 lg:min-h-[620px] lg:grid-cols-[0.9fr_1.1fr]"
     >
-      <div class="relative flex flex-col overflow-hidden bg-gradient-to-br from-[#07150f] via-[#06140e] to-[#0b2117] px-5 py-6 text-white sm:px-8 sm:py-8 lg:px-10 lg:py-8">
-        <div class="pointer-events-none absolute -left-28 -top-24 h-72 w-72 rounded-full bg-emerald-500/10 blur-3xl" />
+      <div
+        class="relative flex flex-col overflow-hidden bg-gradient-to-br from-[#07150f] via-[#06140e] to-[#0b2117] px-5 py-6 text-white sm:px-8 sm:py-8 lg:px-10 lg:py-8"
+      >
+        <div
+          class="pointer-events-none absolute -left-28 -top-24 h-72 w-72 rounded-full bg-emerald-500/10 blur-3xl"
+        />
 
-        <NuxtLink
-          to="/"
-          class="relative inline-flex w-fit items-center gap-1 text-lg font-black tracking-tight"
-        >
-          <span>COMBOLOJO</span>
-          <span class="text-lime-400">SPORT</span>
-        </NuxtLink>
+        <div class="relative flex items-center justify-between gap-2">
+          <NuxtLink
+            to="/"
+            class="inline-flex w-fit items-center gap-1 text-lg font-black tracking-tight"
+          >
+            <span>COMBOLOJO</span>
+            <span class="text-lime-400">SPORT</span>
+          </NuxtLink>
+
+          <div class="inline-flex rounded-full border border-white/10 bg-white/5 p-0.5 text-[11px] font-bold">
+            <button
+              type="button"
+              class="rounded-full px-3 py-1 transition"
+              :class="isLogin ? 'bg-emerald-500 text-white' : 'text-white/60 hover:text-white'"
+              @click="setMode('login')"
+            >
+              Sign In
+            </button>
+            <button
+              type="button"
+              class="rounded-full px-3 py-1 transition"
+              :class="!isLogin ? 'bg-emerald-500 text-white' : 'text-white/60 hover:text-white'"
+              @click="setMode('register')"
+            >
+              Register
+            </button>
+          </div>
+        </div>
 
         <div class="relative mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-6">
           <div class="mb-5 text-center">
-            <div class="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full border border-emerald-400/30 bg-emerald-400/10 text-emerald-400">
+            <div
+              class="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full border border-emerald-400/30 bg-emerald-400/10 text-emerald-400"
+            >
               <svg
                 class="h-5 w-5"
                 viewBox="0 0 24 24"
@@ -371,13 +411,13 @@ const handleSubmit = async () => {
               'mb-4 rounded-xl border p-3 text-sm',
               feedback.type === 'success'
                 ? 'border-emerald-400/30 bg-emerald-400/10 text-emerald-200'
-                : 'border-red-400/30 bg-red-400/10 text-red-200'
+                : 'border-red-400/30 bg-red-400/10 text-red-200',
             ]"
           >
             {{ feedback.message }}
           </div>
 
-          <form class="space-y-3" @submit.prevent="handleSubmit">
+          <form class="space-y-3" novalidate @submit.prevent="handleSubmit">
             <div v-if="!isLogin">
               <label for="name" class="mb-1.5 block text-xs font-medium text-white/60">
                 Full Name *
@@ -388,7 +428,6 @@ const handleSubmit = async () => {
                 type="text"
                 autocomplete="name"
                 placeholder="e.g. Abebe Balcha"
-                required
                 maxlength="50"
                 :aria-invalid="!!errors.name"
                 class="w-full rounded-lg border bg-white/[0.04] px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-white/30 focus:border-emerald-400 focus:ring-4 focus:ring-emerald-400/10"
@@ -411,7 +450,6 @@ const handleSubmit = async () => {
                 type="tel"
                 autocomplete="tel"
                 placeholder="+251911111111"
-                required
                 :aria-invalid="!!errors.phone"
                 class="w-full rounded-lg border bg-white/[0.04] px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-white/30 focus:border-emerald-400 focus:ring-4 focus:ring-emerald-400/10"
                 :class="errors.phone ? 'border-red-400' : 'border-white/10'"
@@ -433,7 +471,6 @@ const handleSubmit = async () => {
                 type="email"
                 autocomplete="email"
                 placeholder="example@gmail.com"
-                required
                 :aria-invalid="!!errors.email"
                 class="w-full rounded-lg border bg-white/[0.04] px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-white/30 focus:border-emerald-400 focus:ring-4 focus:ring-emerald-400/10"
                 :class="errors.email ? 'border-red-400' : 'border-white/10'"
@@ -456,7 +493,6 @@ const handleSubmit = async () => {
                   :type="showPassword ? 'text' : 'password'"
                   :autocomplete="isLogin ? 'current-password' : 'new-password'"
                   :placeholder="isLogin ? 'Enter your password' : 'Create a password'"
-                  required
                   minlength="6"
                   :maxlength="isLogin ? undefined : 50"
                   :aria-invalid="!!errors.password"
@@ -483,21 +519,30 @@ const handleSubmit = async () => {
               <label for="confirm-password" class="mb-1.5 block text-xs font-medium text-white/60">
                 Confirm Password *
               </label>
-              <input
-                id="confirm-password"
-                v-model="form.confirmPassword"
-                :type="showPassword ? 'text' : 'password'"
-                autocomplete="new-password"
-                placeholder="Re-enter your password"
-                required
-                minlength="6"
-                maxlength="50"
-                :aria-invalid="!!errors.confirmPassword"
-                class="w-full rounded-lg border bg-white/[0.04] px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-white/30 focus:border-emerald-400 focus:ring-4 focus:ring-emerald-400/10"
-                :class="errors.confirmPassword ? 'border-red-400' : 'border-white/10'"
-                @blur="validateConfirmPassword"
-                @input="errors.confirmPassword = ''"
-              />
+              <div class="relative">
+                <input
+                  id="confirm-password"
+                  v-model="form.confirmPassword"
+                  :type="showConfirmPassword ? 'text' : 'password'"
+                  autocomplete="new-password"
+                  placeholder="Re-enter your password"
+                  minlength="6"
+                  maxlength="50"
+                  :aria-invalid="!!errors.confirmPassword"
+                  class="w-full rounded-lg border bg-white/[0.04] px-4 py-2.5 pr-12 text-sm text-white outline-none transition placeholder:text-white/30 focus:border-emerald-400 focus:ring-4 focus:ring-emerald-400/10"
+                  :class="errors.confirmPassword ? 'border-red-400' : 'border-white/10'"
+                  @blur="validateConfirmPassword"
+                  @input="errors.confirmPassword = ''"
+                />
+                <button
+                  type="button"
+                  :aria-label="showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'"
+                  class="absolute inset-y-0 right-0 flex items-center px-4 text-white/45 transition hover:text-emerald-300"
+                  @click="showConfirmPassword = !showConfirmPassword"
+                >
+                  {{ showConfirmPassword ? '🙈' : '👁️' }}
+                </button>
+              </div>
               <p v-if="errors.confirmPassword" class="mt-1 text-xs text-red-300">
                 {{ errors.confirmPassword }}
               </p>
@@ -544,7 +589,7 @@ const handleSubmit = async () => {
             <button
               type="button"
               class="ml-1 font-semibold text-emerald-400 transition hover:text-emerald-300"
-              @click="toggleMode"
+              @click="setMode(isLogin ? 'register' : 'login')"
             >
               {{ isLogin ? 'Register' : 'Sign in' }}
             </button>
@@ -566,10 +611,12 @@ const handleSubmit = async () => {
         <div class="absolute inset-3">
           <img
             :src="authHeroImage"
-            alt=""
+            alt="ComboLojoSPORT football venue"
             class="h-full w-full rounded-2xl object-cover object-[58%_center] sm:rounded-[1.5rem]"
           />
-          <div class="pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-t from-[#07150f]/20 via-transparent to-transparent sm:rounded-[1.5rem]" />
+          <div
+            class="pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-t from-[#07150f]/20 via-transparent to-transparent sm:rounded-[1.5rem]"
+          />
         </div>
       </aside>
     </section>

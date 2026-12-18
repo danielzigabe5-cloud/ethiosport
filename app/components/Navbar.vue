@@ -4,6 +4,7 @@
     ref="navRef"
     class="top-0 left-0 right-0 z-[100] w-full font-['Noto_Sans_Ethiopic',sans-serif]"
     :class="navClass"
+    :data-navbar-theme="navbarTheme"
   >
     <!-- TOP BAR: collapses when the page is scrolled -->
     <div
@@ -42,7 +43,6 @@
 
           <div class="flex shrink-0 items-center gap-2 sm:gap-3">
             <span class="hidden text-xs text-white/85 sm:inline">
-              Follow Combolojo
             </span>
 
             <a
@@ -63,8 +63,8 @@
     </div>
 
     <!-- MAIN NAVBAR -->
-    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="h-14 lg:h-16 flex items-center justify-between gap-4">
+    <div class="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
+      <div class="flex h-14 items-center justify-between gap-3 lg:h-16">
 
         <!-- LOGO -->
         <NuxtLink
@@ -89,56 +89,49 @@
             <div class="flex flex-col">
               <div class="flex items-center gap-1">
                 <span
-                  class="text-xl sm:text-2xl font-black tracking-tight"
-                  :class="isOnHero ? 'text-white' : 'text-slate-900'"
+                  class="text-lg font-black tracking-tight transition-colors duration-300 sm:text-xl"
+                  :class="isOnHero || isDarkNavbar ? 'text-white' : 'text-slate-900'"
                 >
                   COMBOLOJO
                 </span>
                 <span
-                  class="text-xl sm:text-2xl font-black"
-                  :class="isOnHero ? 'text-lime-400' : 'text-[#16A34A]'"
+                  class="text-lg font-black transition-colors duration-300 sm:text-xl"
+                  :class="isOnHero || isDarkNavbar ? 'text-lime-400' : 'text-[#16A34A]'"
                 >
                   SPORT
                 </span>
               </div>
               <span
-                class="mt-0.5 text-[9px] font-bold uppercase tracking-[0.2em]"
-                :class="isOnHero ? 'text-white/70' : 'text-slate-500'"
+                class="mt-0.5 text-[9px] font-bold uppercase tracking-[0.2em] transition-colors duration-300"
+                :class="isOnHero || isDarkNavbar ? 'text-white/70' : 'text-slate-500'"
               >
-                Venue Booking
               </span>
             </div>
           </div>
         </NuxtLink>
 
         <!-- DESKTOP NAVIGATION -->
-        <div class="hidden lg:flex items-center justify-center flex-1 gap-1">
+        <div class="hidden min-w-0 flex-1 items-center justify-center gap-0 lg:flex">
           <NuxtLink
             v-for="item in navItems"
             :key="item.path"
             :to="item.path"
-            class="relative px-3 xl:px-4 py-2 text-sm font-semibold
+            class="relative px-2 py-2 text-[13px] font-semibold xl:px-3 xl:text-sm 2xl:px-4
                    transition-all duration-200 whitespace-nowrap"
-            :class="isActivePath(item.path)
-              ? (props.overlay
-                ? (isOnHero ? 'text-lime-300 hover:text-lime-400' : 'text-[#16A34A] hover:text-[#16A34A]')
-                : 'text-[#16A34A]')
-              : (props.overlay
-                ? (isOnHero ? 'text-white/90 hover:text-lime-400' : 'text-slate-600 hover:text-[#16A34A]')
-                : 'text-slate-600 hover:text-[#16A34A]')"
+            :class="navLinkClass(item.path)"
           >
             {{ item.label }}
 
             <span
               v-if="isActivePath(item.path) && !props.overlay"
-              class="absolute left-3 right-3 -bottom-[11px]
-                     h-[3px] rounded-full bg-[#16A34A]"
+              class="absolute left-3 right-3 -bottom-[11px] h-[3px] rounded-full transition-colors duration-300"
+              :class="isDarkNavbar ? 'bg-lime-400' : 'bg-[#16A34A]'"
             />
           </NuxtLink>
         </div>
 
         <!-- RIGHT ACTIONS -->
-        <div class="flex items-center gap-2">
+        <div class="flex shrink-0 items-center gap-1.5">
 
           <!-- ADD VENUE -->
           <NuxtLink
@@ -148,10 +141,10 @@
                 ? '/venues/create'
                 : '/auth?redirect=/venues/create'
             "
-            class="items-center gap-2 px-4 xl:px-5 py-2.5 rounded-lg text-sm font-bold shadow-sm transition-all active:scale-95"
+            class="items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-bold shadow-sm transition-all active:scale-95 xl:px-4 xl:py-2.5 xl:text-sm 2xl:px-5"
             :class="[
               props.overlay ? 'hidden lg:flex' : 'hidden md:flex',
-              props.overlay && isOnHero
+              isOnHero || isDarkNavbar
                 ? 'bg-lime-400 text-slate-950 hover:bg-lime-300'
                 : 'bg-[#16A34A] text-white hover:bg-[#15803D]'
             ]"
@@ -166,17 +159,19 @@
           >
             <NuxtLink
               to="/auth"
-              class="inline-flex items-center rounded-lg border px-4 py-2.5 text-sm font-bold transition-colors"
+              class="inline-flex items-center rounded-lg border px-2.5 py-2 text-xs font-bold transition-colors xl:px-4 xl:py-2.5 xl:text-sm"
               :class="isOnHero
                 ? 'border-white/30 text-white hover:bg-white/10 hover:text-lime-300'
-                : 'border-slate-300 text-slate-700 hover:border-[#16A34A] hover:text-[#16A34A]'"
+                : isDarkNavbar
+                  ? 'border-white/30 text-white hover:bg-white/10 hover:text-lime-300'
+                  : 'border-slate-300 text-slate-700 hover:border-[#16A34A] hover:text-[#16A34A]'"
             >
               Sign In
             </NuxtLink>
             <NuxtLink
               to="/auth?mode=register"
-              class="inline-flex items-center rounded-lg px-4 py-2.5 text-sm font-bold transition-colors"
-              :class="isOnHero
+              class="inline-flex items-center rounded-lg px-2.5 py-2 text-xs font-bold transition-colors xl:px-4 xl:py-2.5 xl:text-sm"
+              :class="isOnHero || isDarkNavbar
                 ? 'bg-lime-400 text-slate-950 hover:bg-lime-300'
                 : 'bg-[#16A34A] text-white hover:bg-[#15803D]'"
             >
@@ -195,8 +190,8 @@
               @click="isDropdownOpen = !isDropdownOpen"
               :aria-expanded="isDropdownOpen"
               aria-label="Open user menu"
-              class="flex items-center gap-2 p-1.5 rounded-full
-                     hover:bg-slate-100 transition-all"
+              class="flex items-center gap-2 rounded-full p-1.5 transition-all"
+              :class="isDarkNavbar ? 'hover:bg-white/10' : 'hover:bg-slate-100'"
             >
               <div
                 class="relative w-9 h-9 rounded-full overflow-hidden
@@ -321,16 +316,18 @@
             aria-controls="mobile-navigation"
             :aria-label="isOpen ? 'Close menu' : 'Open menu'"
             class="w-10 h-10 lg:hidden flex items-center justify-center rounded-lg transition"
-            :class="props.overlay
-              ? (isOnHero
-                ? 'bg-white/10 text-white hover:bg-white/20 hover:text-lime-400'
-                : 'bg-emerald-50 text-slate-700 hover:bg-emerald-100 hover:text-[#16A34A]')
-              : 'lg:hidden bg-slate-100 hover:bg-slate-200'"
+            :class="isOnHero
+              ? 'bg-white/10 text-white hover:bg-white/20 hover:text-lime-400'
+              : isDarkNavbar
+                ? 'bg-white/10 text-white hover:bg-white/20 hover:text-lime-300'
+                : props.overlay
+                  ? 'bg-emerald-50 text-slate-700 hover:bg-emerald-100 hover:text-[#16A34A]'
+                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'"
           >
             <Icon
               :name="isOpen ? 'lucide:x' : 'lucide:menu'"
               class="w-5 h-5"
-              :class="props.overlay && isOnHero ? 'text-white' : 'text-slate-700'"
+              :class="isOnHero || isDarkNavbar ? 'text-white' : 'text-slate-700'"
             />
           </button>
         </div>
@@ -534,6 +531,7 @@
 import {
   ref,
   computed,
+  nextTick,
   onMounted,
   onUnmounted,
   watch,
@@ -557,22 +555,25 @@ const isOpen = ref(false)
 const isDropdownOpen = ref(false)
 const isScrolled = ref(false)
 const hasPassedHero = ref(false)
+const navbarTheme = ref<'light' | 'dark'>('light')
 const dropdownRef = ref<HTMLElement | null>(null)
 const isOnHero = computed(() => props.overlay && !hasPassedHero.value)
+const isDarkNavbar = computed(() => !isOnHero.value && navbarTheme.value === 'dark')
 const navClass = computed(() => {
-  if (!props.overlay) {
-    return 'fixed border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md'
-  }
-
-  if (!isScrolled.value) {
+  if (props.overlay && !isScrolled.value) {
     return 'absolute bg-transparent transition-colors duration-300'
   }
 
-  if (hasPassedHero.value) {
-    return 'fixed border-b border-slate-200 bg-white/95 shadow-md backdrop-blur-md transition-colors duration-300'
+  if (props.overlay && !hasPassedHero.value) {
+    return 'fixed bg-transparent transition-colors duration-300'
   }
 
-  return 'fixed bg-transparent transition-colors duration-300'
+  const borderAndBackground = navbarTheme.value === 'dark'
+    ? 'border-white/10 bg-slate-900/95'
+    : 'border-slate-200 bg-white/95'
+  const shadow = props.overlay ? 'shadow-md' : 'shadow-sm'
+
+  return `fixed border-b ${borderAndBackground} ${shadow} backdrop-blur-md transition-colors duration-300`
 })
 
 /* Official Combolojo social accounts used elsewhere in the app. */
@@ -720,6 +721,110 @@ const isActivePath = (path: string): boolean => {
   return route.path === path || route.path.startsWith(`${path}/`)
 }
 
+const navLinkClass = (path: string): string => {
+  const isActive = isActivePath(path)
+
+  if (isOnHero.value) {
+    return isActive
+      ? 'text-lime-300 hover:text-lime-400'
+      : 'text-white/90 hover:text-lime-400'
+  }
+
+  if (isDarkNavbar.value) {
+    return isActive
+      ? 'text-lime-300 hover:text-lime-200'
+      : 'text-white/90 hover:text-lime-300'
+  }
+
+  return isActive
+    ? 'text-[#16A34A]'
+    : 'text-slate-600 hover:text-[#16A34A]'
+}
+
+const themeFromCssColor = (color: string): 'light' | 'dark' | null => {
+  const match = color.match(/rgba?\(([^)]+)\)/i)
+  if (!match) return null
+
+  const [red, green, blue, alpha = 1] = match[1]
+    .split(/[,\s/]+/)
+    .filter(Boolean)
+    .map(Number)
+
+  if (
+    [red, green, blue].some((channel) => !Number.isFinite(channel)) ||
+    !Number.isFinite(alpha) ||
+    alpha < 0.35
+  ) {
+    return null
+  }
+
+  const brightest = Math.max(red, green, blue)
+  const darkest = Math.min(red, green, blue)
+  const saturation = brightest === 0 ? 0 : (brightest - darkest) / brightest
+  const luminance = (0.2126 * red + 0.7152 * green + 0.0722 * blue) / 255
+
+  return saturation > 0.18 || luminance < 0.72 ? 'dark' : 'light'
+}
+
+const sectionThemeAtNavbar = (): 'light' | 'dark' => {
+  const navBottom = navRef.value?.getBoundingClientRect().bottom ?? 0
+  const pointY = Math.min(Math.ceil(navBottom) + 2, window.innerHeight - 1)
+  const target = document.elementFromPoint(window.innerWidth / 2, pointY)
+  let element = target instanceof HTMLElement ? target : null
+
+  for (let ancestor = element; ancestor && ancestor !== document.body; ancestor = ancestor.parentElement) {
+    const explicitTheme = ancestor.dataset.navbarTheme
+    if (explicitTheme === 'light' || explicitTheme === 'dark') {
+      return explicitTheme
+    }
+  }
+
+  const section = element?.closest('section')
+  if (section) {
+    const style = window.getComputedStyle(section)
+    const gradientColors = style.backgroundImage.match(/rgba?\([^)]+\)/gi) ?? []
+
+    for (const color of gradientColors) {
+      const theme = themeFromCssColor(color)
+      if (theme) return theme
+    }
+
+    const sectionTheme = themeFromCssColor(style.backgroundColor)
+    if (sectionTheme) return sectionTheme
+  }
+
+  let firstBackgroundTheme: 'light' | 'dark' | null = null
+
+  while (element && element !== document.body) {
+    const style = window.getComputedStyle(element)
+    const gradientColors = style.backgroundImage.match(/rgba?\([^)]+\)/gi) ?? []
+    let backgroundTheme: 'light' | 'dark' | null = null
+
+    for (const color of gradientColors) {
+      backgroundTheme = themeFromCssColor(color)
+      if (backgroundTheme) break
+    }
+
+    backgroundTheme ??= themeFromCssColor(style.backgroundColor)
+
+    if (backgroundTheme) {
+      firstBackgroundTheme ??= backgroundTheme
+
+      const bounds = element.getBoundingClientRect()
+      if (
+        bounds.width >= window.innerWidth * 0.6 &&
+        bounds.height >= navBottom
+      ) {
+        return backgroundTheme
+      }
+    }
+
+    element = element.parentElement
+  }
+
+  return firstBackgroundTheme ?? 'dark'
+}
+
 /* LOGOUT */
 const handleLogout = async () => {
   isDropdownOpen.value = false
@@ -749,16 +854,29 @@ const handleClickOutside = (event: MouseEvent) => {
   }
 }
 
-const handleScroll = () => {
-  isScrolled.value = window.scrollY > 0
+let scrollFrame = 0
 
-  if (props.overlay) {
-    const hero = document.getElementById('home-hero')
-    const navHeight = navRef.value?.getBoundingClientRect().height ?? 0
-    hasPassedHero.value = hero
-      ? hero.getBoundingClientRect().bottom <= navHeight
-      : false
-  }
+const handleScroll = () => {
+  if (scrollFrame) return
+
+  scrollFrame = window.requestAnimationFrame(() => {
+    scrollFrame = 0
+    isScrolled.value = window.scrollY > 0
+
+    if (props.overlay) {
+      const hero = document.getElementById('home-hero')
+      const navHeight = navRef.value?.getBoundingClientRect().height ?? 0
+      hasPassedHero.value = hero
+        ? hero.getBoundingClientRect().bottom <= navHeight
+        : false
+    }
+
+    nextTick(() => {
+      if (!isOnHero.value) {
+        navbarTheme.value = sectionThemeAtNavbar() === 'light' ? 'dark' : 'light'
+      }
+    })
+  })
 }
 
 /* LIFECYCLE */
@@ -781,14 +899,17 @@ onUnmounted(() => {
   document.removeEventListener('click', handleClickOutside)
   window.removeEventListener('scroll', handleScroll)
   window.removeEventListener('resize', handleScroll)
+  if (scrollFrame) window.cancelAnimationFrame(scrollFrame)
 })
 
 /* CLOSE MENUS AFTER NAVIGATION */
 watch(
   () => route.path,
-  () => {
+  async () => {
     isOpen.value = false
     isDropdownOpen.value = false
+    await nextTick()
+    handleScroll()
   }
 )
 </script>

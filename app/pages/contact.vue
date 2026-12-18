@@ -1,349 +1,1027 @@
-<script setup>
-import { ref, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
-import contactHeroImage from '~/assets/images/venues20.jpg'
 
-// Route handling to capture coming references from previous pages (e.g. ?ref=5v5 Futsal Night)
-const route = useRoute()
+<script setup lang="ts">
+import { ref } from 'vue'
 
-useHead({ title: 'Contact Us - EthioSport Combolojo' })
+useSeoMeta({
+  title: 'Contact Us | ComboLojoSPORT',
+  description: 'Contact ComboLojoSPORT for venue booking support, questions and feedback.'
+})
 
-// Form State
-const formData = ref({
+const form = ref({
   fullName: '',
-  contactInfo: '',
+  email: '',
   subject: '',
   message: ''
 })
 
+const attachment = ref<File | null>(null)
 const isSubmitting = ref(false)
-const showSuccessMessage = ref(false)
+const successMessage = ref('')
 const errorMessage = ref('')
 
-// Pre-fill subject or message if redirected from another page
-onMounted(() => {
-  if (route.query.ref) {
-    formData.value.subject = `Inquiry regarding: ${route.query.ref}`
-    formData.value.message = `Hello, I would like to get more details or participate in "${route.query.ref}".`
+const subjects = [
+  'General Inquiry',
+  'Venue Booking Support',
+  'Technical Support',
+  'Partnership',
+  'Feedback',
+  'Other'
+]
+
+function handleFile(event: Event) {
+  const target = event.target as HTMLInputElement
+  const file = target.files?.[0]
+
+  attachment.value = null
+  errorMessage.value = ''
+
+  if (!file) return
+
+  if (file.size > 5 * 1024 * 1024) {
+    errorMessage.value = 'File size must be less than 5 MB.'
+    target.value = ''
+    return
   }
-})
 
-// FAQ Accordion State
-const faqs = ref([
-  { question: 'How can I book a venue?', answer: 'Go to the Venues page, select your preferred venue, pick a date and time, and complete the booking in just a few clicks.', isOpen: false },
-  { question: 'What payment methods are supported?', answer: 'You can pay using Telebirr, CBE Birr, and credit/debit cards (Mastercard/Visa).', isOpen: false },
-  { question: 'Can I cancel or reschedule my booking?', answer: 'Yes! If you cancel at least 24 hours before the game starts, you will receive a full refund.', isOpen: false },
-  { question: 'Can I rent a venue for private tournaments or corporate events?', answer: 'Yes, we offer special arrangements for corporate events and large tournaments. Please give us a call for details.', isOpen: false }
-])
-
-const toggleFaq = (idx) => {
-  faqs.value[idx].isOpen = !faqs.value[idx].isOpen
+  attachment.value = file
 }
 
-// Form Submission Handler
-const handleSubmit = () => {
+async function sendMessage() {
+  successMessage.value = ''
   errorMessage.value = ''
-  
-  if (!formData.value.fullName || !formData.value.contactInfo || !formData.value.message) {
-    errorMessage.value = 'Please fill in all required fields correctly!'
+
+  if (!form.value.fullName.trim() ||
+      !form.value.email.trim() ||
+      !form.value.subject ||
+      !form.value.message.trim()) {
+    errorMessage.value = 'Please complete all required fields.'
     return
   }
 
   isSubmitting.value = true
 
-  // Simulate API Call
-  setTimeout(() => {
-    isSubmitting.value = false
-    showSuccessMessage.value = true
+  try {
+    const data = new FormData()
 
-    // Reset Form
-    formData.value = {
+    data.append('fullName', form.value.fullName)
+    data.append('email', form.value.email)
+    data.append('subject', form.value.subject)
+    data.append('message', form.value.message)
+
+    if (attachment.value) {
+      data.append('attachment', attachment.value)
+    }
+
+    await $fetch('/api/contact', {
+      method: 'POST',
+      body: data
+    })
+
+    successMessage.value = 'Your message has been submitted successfully. We will contact you soon.'
+
+    form.value = {
       fullName: '',
-      contactInfo: '',
+      email: '',
       subject: '',
       message: ''
     }
 
-    // Hide success message after 5 seconds
-    setTimeout(() => {
-      showSuccessMessage.value = false
-    }, 5000)
-  }, 1200)
+    attachment.value = null
+
+    const fileInput = document.querySelector<HTMLInputElement>('#attachment')
+    if (fileInput) fileInput.value = ''
+
+  } catch (error: any) {
+    errorMessage.value =
+      error?.data?.message ||
+      'Unable to send your message. Please try again later.'
+  } finally {
+    isSubmitting.value = false
+  }
 }
+
+const socialLinks = [
+  { name: 'Facebook', icon: 'f', url: 'https://facebook.com/' },
+  { name: 'X', icon: '𝕏', url: 'https://x.com/' },
+  { name: 'YouTube', icon: '▶', url: 'https://youtube.com/' },
+  { name: 'Telegram', icon: '➤', url: 'https://t.me/' },
+  { name: 'LinkedIn', icon: 'in', url: 'https://linkedin.com/' }
+]
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#f7faf8] pt-[88px] text-slate-900 lg:pt-[96px]">
-    <section class="relative isolate overflow-hidden bg-[#07150f]">
-      <img
-        :src="contactHeroImage"
-        alt=""
-        class="absolute inset-0 h-full w-full object-cover object-center"
-      />
-      <div class="absolute inset-0 bg-gradient-to-r from-[#07150f]/95 via-[#07150f]/75 to-[#07150f]/20" />
-      <div class="relative mx-auto flex min-h-[150px] max-w-[1440px] items-center px-4 py-6 sm:px-6 lg:px-8">
-        <div class="max-w-2xl border-l-4 border-emerald-400 pl-4 sm:pl-5">
-          <h1 class="text-3xl font-black tracking-tight text-white sm:text-4xl">
-            Contact <span class="text-emerald-400">Us</span>
-          </h1>
-          <p class="mt-2 max-w-xl text-sm leading-5 text-white/80 sm:text-base">
-            We’d love to hear from you! Get in touch with us for questions, support, or partnership opportunities.
-          </p>
+  <main class="contact-page">
+
+    <!-- HERO -->
+    <section class="contact-hero">
+      <div class="hero-overlay"></div>
+
+      <div class="hero-content">
+        <div class="hero-badge">
+          <span class="headset-icon">♬</span>
+          Get in Touch
         </div>
+
+        <h1>Contact <span>Us</span></h1>
+
+        <p>
+          We're here to help! Reach out to us for any questions,
+          support or feedback about ComboLojoSPORT.
+        </p>
+      </div>
+
+      <div class="hero-decoration decoration-one">⚽</div>
+      <div class="hero-decoration decoration-two">🏀</div>
+    </section>
+
+    <!-- CONTACT INFORMATION -->
+    <section class="contact-info">
+
+      <a href="tel:+251912345678" class="info-card">
+        <div class="info-icon">☎</div>
+        <div>
+          <h3>+251 912 345678</h3>
+          <p>Mon – Fri: 8AM – 6PM</p>
+        </div>
+      </a>
+
+      <a href="mailto:info@combolojosport.com" class="info-card">
+        <div class="info-icon">✉</div>
+        <div>
+          <h3>info@combolojosport.com</h3>
+          <p>We reply within 24 hours</p>
+        </div>
+      </a>
+
+      <a
+        href="https://www.google.com/maps/search/?api=1&query=Bole+Addis+Ababa+Ethiopia"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="info-card"
+      >
+        <div class="info-icon">⌖</div>
+        <div>
+          <h3>Addis Ababa, Ethiopia</h3>
+          <p>Bole Subcity, Woreda 01</p>
+        </div>
+      </a>
+
+    </section>
+
+    <!-- MAIN CONTENT -->
+    <section class="contact-main">
+
+      <!-- CONTACT FORM -->
+      <div class="content-card message-card">
+
+        <div class="section-heading">
+          <div class="heading-icon">➤</div>
+          <div>
+            <h2>Send Us a Message</h2>
+            <p>Fill out the form below and we'll get back to you soon.</p>
+          </div>
+        </div>
+
+        <form @submit.prevent="sendMessage">
+
+          <div class="form-grid">
+
+            <div class="form-group">
+              <label for="fullName">Full Name <span>*</span></label>
+              <input
+                id="fullName"
+                v-model="form.fullName"
+                type="text"
+                placeholder="Your full name"
+                autocomplete="name"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="email">Email Address <span>*</span></label>
+              <input
+                id="email"
+                v-model="form.email"
+                type="email"
+                placeholder="you@example.com"
+                autocomplete="email"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="subject">Subject <span>*</span></label>
+              <select
+                id="subject"
+                v-model="form.subject"
+                required
+              >
+                <option value="" disabled>Select a subject</option>
+                <option
+                  v-for="subject in subjects"
+                  :key="subject"
+                  :value="subject"
+                >
+                  {{ subject }}
+                </option>
+              </select>
+            </div>
+
+            <div class="form-group message-group">
+              <label for="message">Message <span>*</span></label>
+              <textarea
+                id="message"
+                v-model="form.message"
+                placeholder="Type your message..."
+                rows="5"
+                required
+              ></textarea>
+            </div>
+
+            <div class="form-group attachment-group">
+              <label for="attachment" class="upload-box">
+                <span class="upload-icon">📎</span>
+                <span>
+                  <strong>Attach File (Optional)</strong>
+                  <small>
+                    {{ attachment ? attachment.name : 'Choose a file · Maximum 5 MB' }}
+                  </small>
+                </span>
+              </label>
+
+              <input
+                id="attachment"
+                type="file"
+                class="file-input"
+                accept=".pdf,.png,.jpg,.jpeg,.doc,.docx"
+                @change="handleFile"
+              />
+            </div>
+
+          </div>
+
+          <div
+            v-if="errorMessage"
+            class="alert error-alert"
+            role="alert"
+          >
+            {{ errorMessage }}
+          </div>
+
+          <div
+            v-if="successMessage"
+            class="alert success-alert"
+            role="status"
+          >
+            ✓ {{ successMessage }}
+          </div>
+
+          <button
+            type="submit"
+            class="send-button"
+            :disabled="isSubmitting"
+          >
+            <span>{{ isSubmitting ? 'Sending...' : '➤ Send Message' }}</span>
+          </button>
+
+          <p class="privacy-note">
+            Your information is private and will only be used to respond to your inquiry.
+          </p>
+
+        </form>
+      </div>
+
+      <!-- RIGHT COLUMN -->
+      <div class="right-column">
+
+        <!-- LOCATION -->
+        <div class="content-card location-card">
+
+          <div class="section-heading">
+            <div class="heading-icon">⌖</div>
+            <div>
+              <h2>Our Location</h2>
+              <p>Visit our office or find us on the map.</p>
+            </div>
+          </div>
+
+          <div class="map-container">
+            <iframe
+              title="ComboLojoSPORT office location"
+              src="https://www.openstreetmap.org/export/embed.html?bbox=38.75%2C8.95%2C38.82%2C9.02&layer=mapnik&marker=8.99%2C38.78"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+            ></iframe>
+          </div>
+
+          <div class="office-address">
+            <div class="office-icon">▦</div>
+            <div>
+              <h4>ComboLojoSPORT Head Office</h4>
+              <p>Bole Subcity, Addis Ababa, Ethiopia</p>
+            </div>
+          </div>
+
+          <a
+            class="direction-link"
+            href="https://www.google.com/maps/search/?api=1&query=Bole+Addis+Ababa+Ethiopia"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Get Directions →
+          </a>
+
+        </div>
+
+        <!-- SOCIAL MEDIA -->
+        <div class="content-card social-card">
+
+          <div class="section-heading">
+            <div class="heading-icon">◎</div>
+            <div>
+              <h2>Follow Us</h2>
+              <p>Stay connected with us on social media.</p>
+            </div>
+          </div>
+
+          <div class="social-links">
+            <a
+              v-for="social in socialLinks"
+              :key="social.name"
+              :href="social.url"
+              :aria-label="social.name"
+              :title="social.name"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {{ social.icon }}
+            </a>
+          </div>
+
+        </div>
+
       </div>
     </section>
 
-    <div class="mx-auto max-w-[1440px] px-4 py-5 sm:px-6 sm:py-7 lg:px-8">
-      <div class="grid items-start gap-5 lg:grid-cols-[1.02fr_0.98fr]">
-        <section>
-          <p class="text-xs font-black uppercase tracking-[0.16em] text-emerald-700">
-            Get in touch
-          </p>
-          <h2 class="mt-1 text-2xl font-black tracking-tight text-slate-900">
-            Contact Information
-          </h2>
-          <p class="mt-1 text-sm text-slate-600">
-            Reach out through any of the following channels. We’re here to help!
-          </p>
-
-          <div class="mt-4 grid gap-2.5 sm:grid-cols-2">
-            <a
-              href="tel:+251911000000"
-              class="flex min-h-[76px] items-center gap-3 rounded-xl border border-emerald-100 bg-emerald-50/70 p-3 transition hover:border-emerald-300 hover:bg-emerald-50"
-            >
-              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-lg text-white">☎</span>
-              <span>
-                <span class="block text-xs font-bold text-slate-800">Phone</span>
-                <span class="mt-0.5 block text-sm font-bold text-slate-900">+251 911 000 000</span>
-                <span class="block text-[11px] text-slate-500">+251 922 111 222</span>
-              </span>
-            </a>
-
-            <a
-              href="mailto:support@ethiosport.com"
-              class="flex min-h-[76px] items-center gap-3 rounded-xl border border-emerald-100 bg-emerald-50/70 p-3 transition hover:border-emerald-300 hover:bg-emerald-50"
-            >
-              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-lg text-white">✉</span>
-              <span class="min-w-0">
-                <span class="block text-xs font-bold text-slate-800">Email</span>
-                <span class="mt-0.5 block truncate text-sm font-bold text-slate-900">support@ethiosport.com</span>
-                <span class="block text-[11px] text-slate-500">We reply as soon as possible</span>
-              </span>
-            </a>
-
-            <div class="flex min-h-[76px] items-center gap-3 rounded-xl border border-emerald-100 bg-emerald-50/70 p-3">
-              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-lg text-white">⌖</span>
-              <span>
-                <span class="block text-xs font-bold text-slate-800">Our Office</span>
-                <span class="mt-0.5 block text-sm font-bold text-slate-900">Addis Ababa, Ethiopia</span>
-                <span class="block text-[11px] text-slate-500">Bole, near Edna Mall</span>
-              </span>
-            </div>
-
-            <div class="flex min-h-[76px] items-center gap-3 rounded-xl border border-emerald-100 bg-emerald-50/70 p-3">
-              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-lg text-white">?</span>
-              <span>
-                <span class="block text-xs font-bold text-slate-800">Booking Support</span>
-                <span class="mt-0.5 block text-sm font-bold text-slate-900">Venue &amp; reservation help</span>
-                <span class="block text-[11px] text-slate-500">Send us your questions anytime</span>
-              </span>
-            </div>
-          </div>
-
-          <div class="mt-3 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-            <div class="flex items-center justify-between gap-4 px-3 py-2">
-              <div>
-                <h3 class="text-xs font-black text-slate-900">Our Location</h3>
-                <p class="text-[11px] text-slate-500">Bole, Addis Ababa - Ethiopia</p>
-              </div>
-              <span class="text-xs font-semibold text-emerald-700">CombolojoSPORT</span>
-            </div>
-            <div class="h-[150px] overflow-hidden">
-              <iframe
-                title="CombolojoSPORT office location in Bole, Addis Ababa"
-                src="https://maps.google.com/maps?q=Bole%20Medhanialem%20Addis%20Ababa&t=&z=14&ie=UTF8&iwloc=&output=embed"
-                class="h-full w-full border-0"
-                loading="lazy"
-                allowfullscreen
-              />
-            </div>
-          </div>
-        </section>
-
-        <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-          <p class="text-xs font-black uppercase tracking-[0.16em] text-emerald-700">
-            Send a message
-          </p>
-          <h2 class="mt-1 text-2xl font-black tracking-tight text-slate-900">
-            Drop Us a Message
-          </h2>
-          <p class="mt-1 text-sm text-slate-600">
-            Fill out the form below and we’ll get back to you as soon as possible.
-          </p>
-
-          <transition name="fade">
-            <div
-              v-if="showSuccessMessage"
-              role="status"
-              aria-live="polite"
-              class="mt-4 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-bold text-emerald-800"
-            >
-              <span>✅</span>
-              Your message has been sent successfully! We will get back to you shortly.
-            </div>
-          </transition>
-
-          <transition name="fade">
-            <div
-              v-if="errorMessage"
-              role="alert"
-              class="mt-4 flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-bold text-rose-700"
-            >
-              <span>⚠️</span>
-              {{ errorMessage }}
-            </div>
-          </transition>
-
-          <form
-            class="mt-4 grid grid-cols-1 gap-3 text-xs font-semibold sm:grid-cols-2"
-            @submit.prevent="handleSubmit"
-          >
-            <div>
-              <label for="contact-name" class="mb-1.5 block text-slate-700">
-                Your Name <span class="text-rose-500">*</span>
-              </label>
-              <input
-                id="contact-name"
-                v-model="formData.fullName"
-                type="text"
-                autocomplete="name"
-                placeholder="Enter your full name"
-                required
-                class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100"
-              />
-            </div>
-
-            <div>
-              <label for="contact-info" class="mb-1.5 block text-slate-700">
-                Email / Phone <span class="text-rose-500">*</span>
-              </label>
-              <input
-                id="contact-info"
-                v-model="formData.contactInfo"
-                type="text"
-                autocomplete="email"
-                placeholder="09... or name@example.com"
-                required
-                class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100"
-              />
-            </div>
-
-            <div class="sm:col-span-2">
-              <label for="contact-subject" class="mb-1.5 block text-slate-700">Subject</label>
-              <input
-                id="contact-subject"
-                v-model="formData.subject"
-                type="text"
-                placeholder="e.g. Venue Booking Inquiry"
-                class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100"
-              />
-            </div>
-
-            <div class="sm:col-span-2">
-              <label for="contact-message" class="mb-1.5 block text-slate-700">
-                Your Message <span class="text-rose-500">*</span>
-              </label>
-              <textarea
-                id="contact-message"
-                v-model="formData.message"
-                rows="4"
-                placeholder="Type your message here..."
-                required
-                class="w-full resize-y rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100"
-              />
-            </div>
-
-            <button
-              type="submit"
-              :disabled="isSubmitting"
-              class="flex w-full items-center justify-center gap-2 rounded-full bg-emerald-700 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-700/15 transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50 sm:col-span-2"
-            >
-              <span
-                v-if="isSubmitting"
-                class="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white"
-              />
-              <span>{{ isSubmitting ? 'Sending...' : '➤ Send Message' }}</span>
-            </button>
-          </form>
-        </section>
+    <!-- BOTTOM SUPPORT SECTION -->
+    <section class="support-banner">
+      <div class="support-icon">🏆</div>
+      <div>
+        <h2>Need Help With Your Next Game?</h2>
+        <p>Our support team is ready to help you enjoy every moment.</p>
       </div>
+      <NuxtLink to="/venues" class="support-button">
+        Explore Venues →
+      </NuxtLink>
+    </section>
 
-      <section class="mx-auto mt-8 max-w-3xl space-y-4 pb-2">
-        <div class="text-center">
-          <h3 class="text-2xl font-black text-slate-900">
-            Frequently Asked Questions
-          </h3>
-          <p class="mt-1 text-sm text-slate-600">
-            Find quick answers to common questions about our service.
-          </p>
-        </div>
-
-        <div class="space-y-2.5">
-          <div
-            v-for="(faq, idx) in faqs"
-            :key="idx"
-            class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition"
-          >
-            <button
-              type="button"
-              :aria-expanded="faq.isOpen"
-              class="flex w-full items-center justify-between gap-4 p-4 text-left text-sm font-bold text-slate-800 transition hover:bg-emerald-50"
-              @click="toggleFaq(idx)"
-            >
-              <span>{{ faq.question }}</span>
-              <span
-                class="text-emerald-700 transition-transform duration-200"
-                :class="{ 'rotate-180': faq.isOpen }"
-                aria-hidden="true"
-              >
-                ▼
-              </span>
-            </button>
-            <transition name="accordion">
-              <div
-                v-if="faq.isOpen"
-                class="border-t border-slate-100 p-4 text-sm leading-relaxed text-slate-600"
-              >
-                {{ faq.answer }}
-              </div>
-            </transition>
-          </div>
-        </div>
-      </section>
-    </div>
-  </div>
+  </main>
 </template>
 
 <style scoped>
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.3s ease;
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+:global(*) {
+  box-sizing: border-box;
 }
 
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
+:global(body) {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  background: #f3faf6;
+  color: #103c2b;
 }
 
-.accordion-enter-active,
-.accordion-leave-active {
-  transition: all 0.2s ease-out;
-  max-height: 200px;
+.contact-page {
+  width: 100%;
+  overflow: hidden;
+  background: #f3faf6;
 }
 
-.accordion-enter-from,
-.accordion-leave-to {
-  opacity: 0;
-  max-height: 0;
+/* HERO */
+
+.contact-hero {
+  min-height: 315px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 45px 5.5%;
+  overflow: hidden;
+  isolation: isolate;
+  color: white;
+  background:
+    linear-gradient(90deg, rgba(0,61,38,.96), rgba(0,91,49,.82) 52%, rgba(0,80,37,.25)),
+    url('https://images.unsplash.com/photo-1461896836934-ffe607ba8211?auto=format&fit=crop&w=2000&q=85')
+    center 48% / cover no-repeat;
+}
+
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(120deg, rgba(0,68,39,.5), transparent 80%);
+}
+
+.hero-content {
+  max-width: 720px;
+  position: relative;
+  z-index: 2;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 19px;
+  border: 1px solid #9aff38;
+  background: rgba(0,115,48,.45);
+  border-radius: 50px;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+
+.headset-icon {
+  font-size: 24px;
+  color: #baff37;
+}
+
+.contact-hero h1 {
+  font-size: clamp(55px, 7vw, 88px);
+  font-weight: 900;
+  letter-spacing: -4px;
+  margin: 0;
+  line-height: 1.05;
+}
+
+.contact-hero h1 span {
+  color: #baff2b;
+}
+
+.contact-hero p {
+  max-width: 590px;
+  color: #edf9f1;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.hero-decoration {
+  position: absolute;
+  font-size: 130px;
+  right: 10%;
+  opacity: .25;
+  filter: drop-shadow(0 10px 15px rgba(0,0,0,.3));
+}
+
+.decoration-one {
+  top: 15px;
+  right: 25%;
+}
+
+.decoration-two {
+  bottom: 10px;
+  right: 8%;
+}
+
+/* CONTACT INFO */
+
+.contact-info {
+  width: 92%;
+  max-width: 1450px;
+  margin: -28px auto 24px;
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+.info-card {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  padding: 22px 26px;
+  min-height: 90px;
+  text-decoration: none;
+  color: #123c2c;
+  border: 1px solid #e5eee8;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 7px 22px rgba(0,65,35,.08);
+  transition: .25s;
+}
+
+.info-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 25px rgba(0,65,35,.13);
+}
+
+.info-icon {
+  width: 55px;
+  height: 55px;
+  min-width: 55px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #e5f8eb;
+  color: #07843d;
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.info-card h3 {
+  font-size: 16px;
+  margin: 0 0 7px;
+  font-weight: 800;
+}
+
+.info-card p {
+  color: #708178;
+  font-size: 13px;
+  margin: 0;
+}
+
+/* MAIN LAYOUT */
+
+.contact-main {
+  width: 94%;
+  max-width: 1500px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.06fr .94fr;
+  gap: 22px;
+  align-items: stretch;
+}
+
+.content-card {
+  background: white;
+  border: 1px solid #e5eee8;
+  border-radius: 22px;
+  padding: 25px;
+  box-shadow: 0 7px 25px rgba(0,65,35,.06);
+}
+
+.message-card {
+  padding: 28px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.heading-icon {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  display: grid;
+  place-items: center;
+  background: #e6f8eb;
+  color: #078a3d;
+  border-radius: 13px;
+  font-size: 27px;
+  font-weight: 900;
+}
+
+.section-heading h2 {
+  margin: 0 0 6px;
+  color: #12452f;
+  font-size: 22px;
+  font-weight: 850;
+}
+
+.section-heading p {
+  color: #718078;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* FORM */
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px 24px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.form-group label {
+  font-size: 14px;
+  font-weight: 750;
+  color: #203c32;
+}
+
+.form-group label span {
+  color: #e33b3b;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid #dce7df;
+  background: #fff;
+  border-radius: 12px;
+  color: #173c2e;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  transition: .2s;
+}
+
+.form-group input,
+.form-group select {
+  height: 49px;
+}
+
+.form-group textarea {
+  resize: vertical;
+  min-height: 132px;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: #079144;
+  box-shadow: 0 0 0 3px rgba(7,145,68,.1);
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+  color: #9aa69f;
+}
+
+.message-group {
+  grid-column: 2;
+  grid-row: 2 / span 2;
+}
+
+.attachment-group {
+  grid-column: 1;
+}
+
+.upload-box {
+  border: 1px solid #dce7df;
+  min-height: 70px;
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 12px;
+  cursor: pointer;
+  transition: .2s;
+  overflow: hidden;
+}
+
+.upload-box:hover {
+  background: #f2fbf4;
+  border-color: #078b3b;
+}
+
+.upload-icon {
+  color: #078b3b;
+  font-size: 27px;
+}
+
+.upload-box strong,
+.upload-box small {
+  display: block;
+}
+
+.upload-box strong {
+  font-size: 13px;
+}
+
+.upload-box small {
+  font-size: 11px;
+  color: #718078;
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+}
+
+.file-input {
+  display: none;
+}
+
+/* BUTTONS AND MESSAGES */
+
+.send-button {
+  width: 100%;
+  min-height: 57px;
+  border: 0;
+  border-radius: 13px;
+  margin-top: 22px;
+  background: linear-gradient(100deg, #087d38, #079b48);
+  color: white;
+  font-size: 17px;
+  font-family: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  transition: .25s;
+}
+
+.send-button:hover:not(:disabled) {
+  background: #056c30;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(0,100,45,.2);
+}
+
+.send-button:disabled {
+  opacity: .65;
+  cursor: not-allowed;
+}
+
+.privacy-note {
+  color: #8a9991;
+  font-size: 11px;
+  text-align: center;
+  margin: 12px 0 0;
+}
+
+.alert {
+  margin-top: 16px;
+  padding: 13px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.error-alert {
+  color: #a32929;
+  background: #fff0f0;
+  border: 1px solid #ffd2d2;
+}
+
+.success-alert {
+  color: #126b38;
+  background: #e9f9ee;
+  border: 1px solid #c9efd4;
+}
+
+/* RIGHT COLUMN */
+
+.right-column {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.location-card {
+  flex: 1;
+}
+
+.map-container {
+  width: 100%;
+  height: 230px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #e6eee7;
+}
+
+.map-container iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.office-address {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 15px;
+  margin-top: 12px;
+  background: #eaf8ee;
+  border-radius: 12px;
+}
+
+.office-icon {
+  color: #078a3d;
+  font-size: 29px;
+}
+
+.office-address h4 {
+  font-size: 14px;
+  margin: 0 0 5px;
+}
+
+.office-address p {
+  font-size: 12px;
+  color: #63786c;
+  margin: 0;
+}
+
+.direction-link {
+  display: inline-block;
+  margin-top: 13px;
+  color: #078a3d;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.direction-link:hover {
+  text-decoration: underline;
+}
+
+/* SOCIAL MEDIA */
+
+.social-card {
+  padding-bottom: 26px;
+}
+
+.social-card .section-heading {
+  margin-bottom: 18px;
+}
+
+.social-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding-left: 63px;
+}
+
+.social-links a {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #078a3d;
+  color: white;
+  font-weight: 800;
+  font-size: 17px;
+  text-decoration: none;
+  transition: .2s;
+}
+
+.social-links a:hover {
+  transform: translateY(-4px);
+  background: #b6ef33;
+  color: #064d29;
+}
+
+/* SUPPORT BANNER */
+
+.support-banner {
+  max-width: 1400px;
+  width: 92%;
+  margin: 55px auto;
+  padding: 30px 35px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  background: linear-gradient(110deg, #e2f8e9, #f6fff7);
+  border: 1px solid #d7efde;
+  border-radius: 22px;
+}
+
+.support-icon {
+  width: 60px;
+  height: 60px;
+  display: grid;
+  place-items: center;
+  background: white;
+  border-radius: 50%;
+  font-size: 30px;
+}
+
+.support-banner h2 {
+  font-size: 21px;
+  margin: 0 0 7px;
+}
+
+.support-banner p {
+  font-size: 13px;
+  color: #6c8174;
+  margin: 0;
+}
+
+.support-button {
+  margin-left: auto;
+  text-decoration: none;
+  background: #078a3d;
+  color: white;
+  padding: 15px 22px;
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+  transition: .2s;
+}
+
+.support-button:hover {
+  background: #05672e;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1000px) {
+  .contact-main {
+    grid-template-columns: 1fr;
+  }
+
+  .contact-info {
+    gap: 10px;
+  }
+
+  .info-card {
+    padding: 16px;
+  }
+
+  .info-card h3 {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 650px) {
+  .contact-hero {
+    min-height: 270px;
+    padding: 40px 6%;
+    background-position: center;
+  }
+
+  .contact-hero h1 {
+    font-size: 55px;
+    letter-spacing: -2px;
+  }
+
+  .contact-hero p {
+    font-size: 15px;
+  }
+
+  .hero-decoration {
+    opacity: .12;
+  }
+
+  .contact-info {
+    grid-template-columns: 1fr;
+    width: 90%;
+    margin-top: -15px;
+  }
+
+  .info-card {
+    min-height: 76px;
+  }
+
+  .contact-main {
+    width: 90%;
+  }
+
+  .content-card,
+  .message-card {
+    padding: 20px;
+  }
+
+  .section-heading h2 {
+    font-size: 18px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+    gap: 17px;
+  }
+
+  .message-group {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .attachment-group {
+    grid-column: 1;
+  }
+
+  .map-container {
+    height: 210px;
+  }
+
+  .social-links {
+    padding-left: 0;
+  }
+
+  .support-banner {
+    flex-wrap: wrap;
+    padding: 23px;
+  }
+
+  .support-banner h2 {
+    font-size: 18px;
+  }
+
+  .support-button {
+    margin-left: 0;
+    width: 100%;
+    text-align: center;
+  }
 }
 </style>
